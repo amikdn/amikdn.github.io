@@ -75,6 +75,53 @@
 
     var preferredDirectBase = '';
 
+    var BLOCKED_KEY = 'anti_dmca_blocked_ids_v1';
+    var BLOCKED_MAX = 300;
+    var BLOCKED_LIFE = 1000 * 60 * 60 * 24 * 30;
+    var blockedIds = {};
+
+    function markBlocked(method, id) {
+        if (!method || !id) return;
+
+        blockedIds[method + '_' + id] = 1;
+
+        try {
+            var keys = Object.keys(blockedIds);
+
+            while (keys.length > BLOCKED_MAX) delete blockedIds[keys.shift()];
+
+            Lampa.Storage.set(BLOCKED_KEY, { t: Date.now(), ids: blockedIds });
+        } catch (e) {}
+    }
+
+    function loadBlockedIds() {
+        try {
+            var data = Lampa.Storage.get(BLOCKED_KEY, '');
+
+            if (data && data.ids && Date.now() - (data.t || 0) < BLOCKED_LIFE) blockedIds = data.ids;
+        } catch (e) {}
+    }
+
+    function guardTmdbApi() {
+        if (!Lampa.TMDB || typeof Lampa.TMDB.api !== 'function' || Lampa.TMDB.__anti_dmca_api) return;
+
+        var orig = Lampa.TMDB.api;
+
+        Lampa.TMDB.api = function (path) {
+            path = str(path);
+
+            var m = path.match(/^(movie|tv)\/(\d+)/);
+
+            if (m && blockedIds[m[1] + '_' + m[2]]) {
+                return protocol() + (preferredDirectBase || DIRECT_BASES[0]) + path;
+            }
+
+            return orig(path);
+        };
+
+        Lampa.TMDB.__anti_dmca_api = true;
+    }
+
     function protocol() {
         try {
             if (Lampa.Utils && typeof Lampa.Utils.protocol === 'function') return Lampa.Utils.protocol();
@@ -162,6 +209,8 @@
 
             origFull.call(self, params, function (data) {
                 if (isBlockedPayload(data)) {
+                    markBlocked(params.method, params.id);
+
                     var bases = directBaseChain();
 
                     if (bases.length) {
@@ -209,7 +258,10 @@
             }
 
             origFull.call(self, params, function (data) {
-                if (data && data.movie && data.movie.blocked) return useTmdb();
+                if (data && data.movie && data.movie.blocked) {
+                    markBlocked(params.method, params.id);
+                    return useTmdb();
+                }
                 oncomplite(normalizeCard(data, 'cub'));
             }, useTmdb);
         };
@@ -321,6 +373,8 @@
         glob.anti_dmca_plugin = true;
 
         reassertFlags();
+        loadBlockedIds();
+        guardTmdbApi();
         killBlockList();
         fixCountries();
         fixCard();
