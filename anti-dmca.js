@@ -85,6 +85,8 @@
 
         blockedIds[method + '_' + id] = 1;
 
+        console.log('anti-dmca', 'blocked id marked:', method + '_' + id);
+
         try {
             var keys = Object.keys(blockedIds);
 
@@ -102,6 +104,14 @@
         } catch (e) {}
     }
 
+    function loadPreferredBase() {
+        try {
+            var base = Lampa.Storage.get('anti_dmca_direct_base', '');
+
+            if (base && DIRECT_BASES.indexOf(base) >= 0) preferredDirectBase = base;
+        } catch (e) {}
+    }
+
     function guardTmdbApi() {
         if (!Lampa.TMDB || typeof Lampa.TMDB.api !== 'function' || Lampa.TMDB.__anti_dmca_api) return;
 
@@ -113,6 +123,8 @@
             var m = path.match(/^(movie|tv)\/(\d+)/);
 
             if (m && blockedIds[m[1] + '_' + m[2]]) {
+                console.log('anti-dmca', 'reroute blocked request:', path.split('?')[0]);
+
                 return protocol() + (preferredDirectBase || DIRECT_BASES[0]) + path;
             }
 
@@ -173,16 +185,46 @@
     }
 
     function tryDirectBases(self, origFull, params, bases, oncomplite, onerror, lastStatus) {
-        if (!bases.length) return onerror(lastStatus || {});
+        if (!bases.length) {
+            console.log('anti-dmca', 'no direct bases available, giving up');
 
-        var base = bases[0];
+            return onerror(lastStatus || {});
+        }
 
-        callWithApiBase(self, origFull, params, base, function (data) {
-            preferredDirectBase = base;
+        console.log('anti-dmca', 'racing direct bases:', bases.join(' | '));
 
-            oncomplite(normalizeCard(data, 'tmdb'));
-        }, function (status) {
-            tryDirectBases(self, origFull, params, bases.slice(1), oncomplite, onerror, status);
+        var settled = false;
+        var failed = 0;
+
+        bases.forEach(function (base) {
+            if (settled) return;
+
+            callWithApiBase(self, origFull, params, base, function (data) {
+                if (settled) return;
+
+                settled = true;
+                preferredDirectBase = base;
+
+                console.log('anti-dmca', 'direct base OK:', base);
+
+                try {
+                    Lampa.Storage.set('anti_dmca_direct_base', base);
+                } catch (e) {}
+
+                oncomplite(normalizeCard(data, 'tmdb'));
+            }, function (status) {
+                if (settled) return;
+
+                failed++;
+
+                console.log('anti-dmca', 'direct base fail:', base);
+
+                if (failed >= bases.length) {
+                    settled = true;
+
+                    onerror(lastStatus || {});
+                }
+            });
         });
     }
 
@@ -374,12 +416,15 @@
 
         reassertFlags();
         loadBlockedIds();
+        loadPreferredBase();
         guardTmdbApi();
         killBlockList();
         fixCountries();
         fixCard();
         redirectBlockedCards();
         fixDetails();
+
+        console.log('anti-dmca', 'started, known blocked ids:', Object.keys(blockedIds).length);
     }
 
     if (glob.appready) start();
