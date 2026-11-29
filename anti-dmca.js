@@ -18,6 +18,7 @@
     if (glob.lampa_settings) {
         glob.lampa_settings.disable_features = glob.lampa_settings.disable_features || {};
         glob.lampa_settings.disable_features.dmca = true;
+        glob.lampa_settings.disable_features.kinopoisk = true;
     }
 
     function str(value) {
@@ -307,12 +308,19 @@
         glob.__anti_dmca_details = true;
     }
 
+    function reassertFlags() {
+        glob.lampa_settings.disable_features = glob.lampa_settings.disable_features || {};
+        glob.lampa_settings.disable_features.dmca = true;
+        glob.lampa_settings.disable_features.kinopoisk = true;
+    }
+
     function start() {
         if (glob.anti_dmca_plugin) return;
         if (typeof Lampa === 'undefined' || !glob.lampa_settings) return;
 
         glob.anti_dmca_plugin = true;
 
+        reassertFlags();
         killBlockList();
         fixCountries();
         fixCard();
