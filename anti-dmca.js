@@ -373,6 +373,8 @@
         };
 
         tmdb.__anti_dmca_get = true;
+
+        console.log('anti-dmca', 'tmdb.get guard installed');
     }
 
     function fixCountries() {
@@ -473,7 +475,6 @@
     }
 
     function start() {
-        if (glob.anti_dmca_plugin) return;
         if (typeof Lampa === 'undefined' || !glob.lampa_settings) return;
 
         glob.anti_dmca_plugin = true;
