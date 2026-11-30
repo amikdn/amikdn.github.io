@@ -75,6 +75,24 @@
 
     var preferredDirectBase = '';
 
+    var PROXY_BASES = [
+        'https://twilight-queen-97c6.lisiyvirus.workers.dev/3/',
+        'https://api.allorigins.win/raw?url={url}'
+    ];
+
+    function buildUrl(base, path) {
+        var target = 'https://api.themoviedb.org/3/' + path;
+
+        if (str(base).indexOf('{url}') >= 0) return base.replace('{url}', encodeURIComponent(target));
+        if (/^https?:\/\//i.test(base)) return base + path;
+
+        return protocol() + base + path;
+    }
+
+    function routeBase() {
+        return preferredDirectBase || DIRECT_BASES[0];
+    }
+
     var BLOCKED_KEY = 'anti_dmca_blocked_ids_v1';
     var BLOCKED_MAX = 300;
     var BLOCKED_LIFE = 1000 * 60 * 60 * 24 * 30;
@@ -108,7 +126,7 @@
         try {
             var base = Lampa.Storage.get('anti_dmca_direct_base', '');
 
-            if (base && DIRECT_BASES.indexOf(base) >= 0) preferredDirectBase = base;
+            if (base) preferredDirectBase = base;
         } catch (e) {}
     }
 
@@ -125,7 +143,7 @@
             if (m && blockedIds[m[1] + '_' + m[2]]) {
                 console.log('anti-dmca', 'reroute blocked request:', path.split('?')[0]);
 
-                return protocol() + (preferredDirectBase || DIRECT_BASES[0]) + path;
+                return buildUrl(routeBase(), path);
             }
 
             return orig(path);
@@ -144,12 +162,13 @@
 
     function isCurrentApiUrl(base) {
         var probe = '';
+        var host = str(base).replace(/^https?:\/\//i, '').split('/')[0].split('?')[0];
 
         try {
             if (Lampa.TMDB && typeof Lampa.TMDB.api === 'function') probe = Lampa.TMDB.api('movie/1');
         } catch (e) {}
 
-        return !!probe && str(probe).indexOf(protocol() + base) === 0;
+        return !!probe && !!host && str(probe).indexOf(host) >= 0;
     }
 
     function directBaseChain() {
@@ -163,6 +182,8 @@
 
         for (var i = 0; i < DIRECT_BASES.length; i++) push(DIRECT_BASES[i]);
 
+        for (var j = 0; j < PROXY_BASES.length; j++) push(PROXY_BASES[j]);
+
         return bases;
     }
 
@@ -174,7 +195,7 @@
         var original = Lampa.TMDB.api;
 
         Lampa.TMDB.api = function (path) {
-            return protocol() + base + path;
+            return buildUrl(base, path);
         };
 
         try {
