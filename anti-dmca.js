@@ -311,6 +311,16 @@
             var self = this;
             var switched = false;
 
+            if (params && params.id && blockedIds[str(params.method) + '_' + params.id]) {
+                console.log('anti-dmca', 'known blocked card, skip cub:', params.method + '/' + params.id);
+
+                return tmdb.full(params, function (data) {
+                    oncomplite(normalizeCard(data, 'cub'));
+                }, function (status) {
+                    if (onerror) onerror(status || {});
+                });
+            }
+
             function useTmdb() {
                 if (switched) return;
                 switched = true;
@@ -331,6 +341,38 @@
         };
 
         cub.__anti_dmca = true;
+    }
+
+    function isBrokenTmdbPath(path) {
+        path = str(path);
+
+        if (/(?:movie|tv)\/(?:undefined|NaN|null)(?:\/|$)/.test(path)) return true;
+        if (/\/season\/(?:undefined|NaN)(?:\/|$)/.test(path)) return true;
+
+        return false;
+    }
+
+    function fixTmdbGet() {
+        var sources = Lampa.Api && Lampa.Api.sources;
+        var tmdb = sources && sources.tmdb;
+
+        if (!tmdb || typeof tmdb.get !== 'function' || tmdb.__anti_dmca_get) return;
+
+        var orig = tmdb.get;
+
+        tmdb.get = function (path, params, oncomplete, onerror) {
+            if (isBrokenTmdbPath(path)) {
+                console.log('anti-dmca', 'skip broken request:', str(path));
+
+                if (typeof onerror === 'function') onerror({ status_code: 34 });
+
+                return;
+            }
+
+            return orig.apply(this, arguments);
+        };
+
+        tmdb.__anti_dmca_get = true;
     }
 
     function fixCountries() {
@@ -442,6 +484,7 @@
         guardTmdbApi();
         killBlockList();
         fixCountries();
+        fixTmdbGet();
         fixCard();
         redirectBlockedCards();
         fixDetails();
