@@ -77,6 +77,7 @@
 
     var PROXY_BASES = [
         'https://twilight-queen-97c6.lisiyvirus.workers.dev/3/',
+        'http://lampa.byskaz.ru/tmdb/api/3/',
         'https://api.allorigins.win/raw?url={url}'
     ];
 
