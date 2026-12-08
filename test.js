@@ -20004,20 +20004,31 @@
         prox_enc += 'param/User-Agent=' + encodeURIComponent(UA) + '/';
       }
 
-      function api(url, callback, error) {
+      function request(url, mode, callback, error, tried) {
+        var use_proxy = mode === 'proxy';
+        var p = use_proxy ? prox : '';
         network.clear();
         network.timeout(12000);
-        network["native"](component.proxyLink(url, prox, prox_enc, 'enc2t'), function (json) {
+        network["native"](component.proxyLink(url, p, use_proxy ? prox_enc : '', 'enc2t'), function (json) {
           if (json && json.error) {
             if (error) error();
             return;
           }
           callback(json || {});
         }, function (a, c) {
+          var blocked = a.status === 403 || a.status === 0 || a.status === 451;
+          if (blocked && !tried) {
+            request(url, use_proxy ? 'direct' : 'proxy', callback, error, true);
+            return;
+          }
           if (error) error(network.errorDecode(a, c));
-        }, false, {
+        }, false, use_proxy ? {
           headers: headers
-        });
+        } : {});
+      }
+
+      function api(url, callback, error) {
+        request(url, 'proxy', callback, error, false);
       }
 
       function voiceName(item) {
@@ -20036,35 +20047,58 @@
         });
       }
 
-      this.search = function (_object, kinopoisk_id) {
-        object = _object;
-        select_title = object.search || object.movie.title;
-        var id = kinopoisk_id || object.movie.imdb_id;
-        if (!id) {
-          component.emptyForQuery(select_title);
-          return;
-        }
-        var aggr = isNaN(id) ? 'imdb' : 'kp';
+      function load(aggr, id, fallback) {
         var url = Lampa.Utils.addUrlComponent(embed + 'playlist?pub=' + encodeURIComponent(PUB) + '&aggr=' + aggr, 'id=' + encodeURIComponent(id));
         url = Lampa.Utils.addUrlComponent(url, 'inct=true');
         api(url, function (json) {
           vt = json.vt || '';
           component.loading(false);
-          if (!(json.items && json.items.length)) {
-            component.emptyForQuery(select_title);
+          if (json.items && json.items.length) {
+            extract = {
+              items: json.items,
+              seasons: [],
+              title: json.titleName || select_title
+            };
+            buildSeasons();
+            filter();
+            append(filtred());
             return;
           }
-          extract = {
-            items: json.items,
-            seasons: [],
-            title: json.titleName || select_title
-          };
-          buildSeasons();
-          filter();
-          append(filtred());
+          if (fallback) fallback(); else component.emptyForQuery(select_title);
         }, function () {
-          component.emptyForQuery(select_title);
+          if (fallback) fallback(); else component.emptyForQuery(select_title);
         });
+      }
+
+      function resolveByTitle() {
+        var query = 'api/v2.1/films/search-by-keyword?keyword=' + encodeURIComponent(component.kpCleanTitle(select_title));
+        var date = object.movie.release_date || object.movie.first_air_date || object.movie.last_air_date || '0000';
+        var year = parseInt((date + '').slice(0, 4));
+        KP.getComplite(query, function (json) {
+          var list = (json && (json.films || json.items)) || [];
+          var exact = list.filter(function (f) {
+            return f.filmId && (!year || Math.abs((f.year || 0) - year) <= 1);
+          })[0];
+          var any = list.filter(function (f) {
+            return f.filmId;
+          })[0];
+          var best = exact || any;
+          if (best) load('kp', best.filmId, null); else component.emptyForQuery(select_title);
+        });
+      }
+
+      this.search = function (_object, kinopoisk_id) {
+        object = _object;
+        select_title = object.search || object.movie.title;
+        var kp = kinopoisk_id || object.movie.kinopoisk_id;
+        var imdb = object.movie.imdb_id;
+        if (kp && !isNaN(kp)) {
+          return load('kp', kp, function () {
+            if (imdb) load('imdb', imdb, resolveByTitle); else resolveByTitle();
+          });
+        }
+        if (imdb) return load('imdb', imdb, resolveByTitle);
+        resolveByTitle();
       };
 
       this.extendChoice = function (saved) {
