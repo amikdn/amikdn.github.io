@@ -1,31 +1,33 @@
 (function () {
   'use strict';
 
+  if (window.rest_lampac_plugin) return;
+
   var _d = function (v) { return decodeURIComponent(escape(atob(v))); };
   var FILMIX_SERVER = _d('aHR0cHM6Ly9sYW1wYS5hemhhcmtvdi5ydS8=');
   var FILMIX_UID = _d('YXpoYXJrb3Y=');
   var FILMIX_NWS_ID = _d('ZmVuZTVtMDg0Y3Z1NWtwaXUxazhlZjQ3eHhlbmtn');
 
-  var BLOCKED_BALANSERS = ['collaps', 'veoveo', 'zetflix', 'pizdatoehd'];
+  var REST_ICON = "<svg width=\"135\" height=\"147\" viewBox=\"0 0 135 147\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n            <path d=\"M121.5 96.8823C139.5 86.49 139.5 60.5092 121.5 50.1169L41.25 3.78454C23.25 -6.60776 0.750004 6.38265 0.750001 27.1673L0.75 51.9742C4.70314 35.7475 23.6209 26.8138 39.0547 35.7701L94.8534 68.1505C110.252 77.0864 111.909 97.8693 99.8725 109.369L121.5 96.8823Z\" fill=\"currentColor\"/>\n            <path d=\"M63 84.9836C80.3333 94.991 80.3333 120.01 63 130.017L39.75 143.44C22.4167 153.448 0.749999 140.938 0.75 120.924L0.750001 94.0769C0.750002 74.0621 22.4167 61.5528 39.75 71.5602L63 84.9836Z\" fill=\"currentColor\"/>\n        </svg>";
 
-  var GORSOVET_ICON = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"96\" height=\"96\" viewBox=\"0 0 36 36\"><path fill=\"currentColor\" d=\"M32.12 10H3.88A1.88 1.88 0 0 0 2 11.88v18.24A1.88 1.88 0 0 0 3.88 32h28.24A1.88 1.88 0 0 0 34 30.12V11.88A1.88 1.88 0 0 0 32.12 10Zm-7.94 11.83l-9.77 4.36a1 1 0 0 1-1.41-.91v-8.72a1 1 0 0 1 1.41-.91L24.18 20a1 1 0 0 1 0 1.83Z\" class=\"clr-i-solid clr-i-solid-path-1\"/><path fill=\"currentColor\" d=\"M30.14 3a1 1 0 0 0-1-1h-22a1 1 0 0 0-1 1v1h24Z\" class=\"clr-i-solid clr-i-solid-path-2\"/><path fill=\"currentColor\" d=\"M32.12 7a1 1 0 0 0-1-1h-26a1 1 0 0 0-1 1v1h28Z\" class=\"clr-i-solid clr-i-solid-path-3\"/><path fill=\"none\" d=\"M0 0h36v36H0z\"/></svg>";
+  var BLOCKED_BALANSERS = ['veoveo', 'collaps', 'pizdatoehd', 'leproduction'];
 
-  var LAMPAC_VERSION = '1.9.1';
+  var LAMPAC_VERSION = '1.8.0';
   var REQUEST_TIMEOUT = 10000;
   var BALANCER_TIMEOUT = 60000;
 
   var Defined = {
     api: 'lampac',
-    localhost: _d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1Lw=='),
+    localhost: _d('aHR0cDovLzk1LjIxMS4xNjQuMTYyLw=='),
     apn: ''
   };
 
   var balansers_with_search;
 
-  var unic_id = Lampa.Storage.get('lampac_unic_id', '');
+  var unic_id = Lampa.Storage.get('rest_lampac_unic_id', '');
   if (!unic_id) {
     unic_id = Lampa.Utils.uid(8).toLowerCase();
-    Lampa.Storage.set('lampac_unic_id', unic_id);
+    Lampa.Storage.set('rest_lampac_unic_id', unic_id);
   }
 
     function getAndroidVersion() {
@@ -41,12 +43,12 @@
   }
 }
 
-var hostkey = _d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1').replace('http://', '').replace('https://', '');
+var hostkey = _d('aHR0cDovLzk1LjIxMS4xNjQuMTYy').replace('http://', '').replace('https://', '');
 
-if (!window.rch_nws || !window.rch_nws[hostkey]) {
-  if (!window.rch_nws) window.rch_nws = {};
+if (!window.rest_rch_nws || !window.rest_rch_nws[hostkey]) {
+  if (!window.rest_rch_nws) window.rest_rch_nws = {};
 
-  window.rch_nws[hostkey] = {
+  window.rest_rch_nws[hostkey] = {
     type: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : undefined,
     startTypeInvoke: false,
     rchRegistry: false,
@@ -54,19 +56,19 @@ if (!window.rch_nws || !window.rch_nws[hostkey]) {
   };
 }
 
-window.rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
-  if (!window.rch_nws[hostkey].startTypeInvoke) {
-    window.rch_nws[hostkey].startTypeInvoke = true;
+window.rest_rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
+  if (!window.rest_rch_nws[hostkey].startTypeInvoke) {
+    window.rest_rch_nws[hostkey].startTypeInvoke = true;
 
     var check = function check(good) {
-      window.rch_nws[hostkey].type = Lampa.Platform.is('android') ? 'apk' : good ? 'cors' : 'web';
+      window.rest_rch_nws[hostkey].type = Lampa.Platform.is('android') ? 'apk' : good ? 'cors' : 'web';
       call();
     };
 
     if (Lampa.Platform.is('android') || Lampa.Platform.is('tizen')) check(true);
     else {
       var net = new Lampa.Reguest();
-      net.silent(_d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1').indexOf(location.host) >= 0 ? 'https://github.com/' : host + '/cors/check', function() {
+      net.silent(_d('aHR0cDovLzk1LjIxMS4xNjQuMTYy').indexOf(location.host) >= 0 ? 'https://github.com/' : host + '/cors/check', function() {
         check(true);
       }, function() {
         check(false);
@@ -77,20 +79,20 @@ window.rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
   } else call();
 };
 
-window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection) {
-  window.rch_nws[hostkey].typeInvoke(_d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1'), function() {
+window.rest_rch_nws[hostkey].Registry = function RchRegistry(client, startConnection) {
+  window.rest_rch_nws[hostkey].typeInvoke(_d('aHR0cDovLzk1LjIxMS4xNjQuMTYy'), function() {
 
     client.invoke("RchRegistry", {
       host: location.host,
-      rchtype: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : (window.rch_nws[hostkey].type || 'web'),
-      apkVersion: Lampa.Platform.is('android') ? (window.rch_nws[hostkey].apkVersion || 0) : 0,
+      rchtype: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : (window.rest_rch_nws[hostkey].type || 'web'),
+      apkVersion: Lampa.Platform.is('android') ? (window.rest_rch_nws[hostkey].apkVersion || 0) : 0,
       player: Lampa.Storage.field('player')
     });
 
-    if (window.rch_nws[hostkey].rchRegistry)
+    if (window.rest_rch_nws[hostkey].rchRegistry)
       return;
 
-    window.rch_nws[hostkey].rchRegistry = true;
+    window.rest_rch_nws[hostkey].rchRegistry = true;
 
     var handled = false;
     client.on('RchRegistry', function (clientIp, connectionId, rchtype) {
@@ -105,7 +107,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
 	  function sendResult(uri, html) {
 	    $.ajax({
-	      url: _d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1L3JjaC8=') + uri + '?id=' + rchId,
+	      url: _d('aHR0cDovLzk1LjIxMS4xNjQuMTYyL3JjaC8=') + uri + '?id=' + rchId,
 	      type: 'POST',
 	      data: html,
 	      async: true,
@@ -176,7 +178,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
     client.on('Connected', function(connectionId) {
       console.log('RCH', 'ConnectionId: ' + connectionId);
-      window.rch_nws[hostkey].connectionId = connectionId;
+      window.rest_rch_nws[hostkey].connectionId = connectionId;
     });
     client.on('Closed', function() {
       console.log('RCH', 'Connection closed');
@@ -187,13 +189,13 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
   });
 };
 
-  window.rch_nws[hostkey].typeInvoke(_d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1'), function() {});
+  window.rest_rch_nws[hostkey].typeInvoke(_d('aHR0cDovLzk1LjIxMS4xNjQuMTYy'), function() {});
 
   function rchInvoke(json, call) {
-    if (!window.nwsClient)
-      window.nwsClient = {};
+    if (!window.rest_nwsClient)
+      window.rest_nwsClient = {};
 
-    var client = window.nwsClient[hostkey];
+    var client = window.rest_nwsClient[hostkey];
     if (client && client.connectionId != null) {
       call();
     }
@@ -204,23 +206,23 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       });
     }
     else {
-      window.nwsClient[hostkey] = new NativeWsClient(json.nws, {
+      window.rest_nwsClient[hostkey] = new NativeWsClient(json.nws, {
         autoReconnect: true
       });
 
-      window.nwsClient[hostkey].on('Connected', function(connectionId) {
-        window.rch_nws[hostkey].Registry(window.nwsClient[hostkey], function() {
+      window.rest_nwsClient[hostkey].on('Connected', function(connectionId) {
+        window.rest_rch_nws[hostkey].Registry(window.rest_nwsClient[hostkey], function() {
           call();
         });
       });
 
-      window.nwsClient[hostkey].connect();
+      window.rest_nwsClient[hostkey].connect();
     }
   }
 
   function rchRun(json, call) {
     if (typeof NativeWsClient == 'undefined') {
-      Lampa.Utils.putScript([_d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1L2pzL253cy1jbGllbnQtZXM1LmpzP3YyMTA0MjAyNg==')], function() {}, false, function() {
+      Lampa.Utils.putScript([_d('aHR0cDovLzk1LjIxMS4xNjQuMTYyL2pzL253cy1jbGllbnQtZXM1LmpzP3YyMTA0MjAyNg==')], function() {}, false, function() {
         rchInvoke(json, call);
       }, true);
     } else {
@@ -233,7 +235,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
   }
 
   function isFilmixUrl(url) {
-    return /\/lite\/filmix(?:\?|$)/i.test(String(url || ''));
+    return /\/lite\/filmix(?:\?|$)/i.test(String(url || '')) || /filmix/i.test(String(url || ''));
   }
 
   function filmixUrl(url) {
@@ -241,12 +243,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     if (!isFilmixUrl(value)) return value;
     var at = value.indexOf('?');
     return FILMIX_SERVER + 'lite/filmix' + (at >= 0 ? value.slice(at) : '');
-  }
-
-  function filmixName(name, url) {
-    var value = String(name || '');
-    if (!isFilmixUrl(url)) return value;
-    return value.replace(/480p/gi, '2160p');
   }
 
   function isBlockedBalanser(name) {
@@ -263,7 +259,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       if (email) url = Lampa.Utils.addUrlComponent(url, 'account_email=' + encodeURIComponent(email));
     }
     if (url.indexOf('uid=') == -1) {
-      var uid = isFilmixUrl(url) ? FILMIX_UID : Lampa.Storage.get('lampac_unic_id', '');
+      var uid = isFilmixUrl(url) ? FILMIX_UID : Lampa.Storage.get('rest_lampac_unic_id', '');
       if (uid) url = Lampa.Utils.addUrlComponent(url, 'uid=' + encodeURIComponent(uid));
     }
     if (url.indexOf('token=') == -1) {
@@ -271,7 +267,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       if (token != '') url = Lampa.Utils.addUrlComponent(url, 'token=');
     }
     if (url.indexOf('nws_id=') == -1) {
-      var nws_id = isFilmixUrl(url) ? FILMIX_NWS_ID : Lampa.Storage.get('lampac_nws_id', '');
+      var nws_id = isFilmixUrl(url) ? FILMIX_NWS_ID : Lampa.Storage.get('rest_lampac_nws_id', '');
       if (nws_id) url = Lampa.Utils.addUrlComponent(url, 'nws_id=' + encodeURIComponent(nws_id));
     }
     return url;
@@ -291,11 +287,8 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
   function component(object) {
 
-    var comp = this;
     var network = new Network();
     network.timeout(BALANCER_TIMEOUT);
-
-    var life_network = new Network();
     var scroll = new Lampa.Scroll({
       mask: true,
       over: true
@@ -311,10 +304,8 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     var images = [];
     var number_of_requests = 0;
     var number_of_requests_timer;
+    var life_wait_times = 0;
     var life_wait_timer;
-    var life_start = 0;
-    var life_pending = null;
-    var auto_pick = null;
     var filter_sources = {};
     var filter_translate = {
       season: Lampa.Lang.translate('torrent_serial_season'),
@@ -336,7 +327,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     if (balansers_with_search == undefined) {
       network.timeout(REQUEST_TIMEOUT);
       network.silent(
-        account(_d('aHR0cHM6Ly9sYW1wYS5nb3Jzb3ZldDI2LnJ1L2xpdGUvd2l0aHNlYXJjaA==')),
+        account(_d('aHR0cDovLzk1LjIxMS4xNjQuMTYyL2xpdGUvd2l0aHNlYXJjaA==')),
         function (json) {
           balansers_with_search = json;
         },
@@ -350,94 +341,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       var bals = j.balanser;
       var name = j.name.split(' ')[0];
       return (bals || name).toLowerCase();
-    }
-
-    function absent(name) {
-      return !sources[name] && life_pending !== null && life_pending.indexOf(name) < 0;
-    }
-
-    function filmChoice() {
-      return Lampa.Storage.cache('online_last_balanser', 3000, {})[object.movie.id];
-    }
-
-    function hasProgress(name) {
-      var choice = comp.getChoice(name);
-      return Lampa.Arrays.getKeys(choice.episodes_view || {}).length > 0;
-    }
-
-    function addHabit(name) {
-      var habits = Lampa.Storage.get('online_balanser_habits', '{}');
-      for (var k in habits) {
-        habits[k] *= 0.85;
-        if (habits[k] < 0.05) delete habits[k];
-      }
-      habits[name] = (habits[name] || 0) + 1;
-      Lampa.Storage.set('online_balanser_habits', habits);
-    }
-
-    function getHabits() {
-      var habits = Lampa.Storage.get('online_balanser_habits', '{}');
-
-      var legacy = Lampa.Storage.get('online_balanser', '');
-      if (legacy && !Lampa.Arrays.getKeys(habits).length) {
-        habits[legacy] = 1;
-        Lampa.Storage.set('online_balanser_habits', habits);
-      }
-      return habits;
-    }
-
-    function habitPick(final) {
-      var habits = getHabits();
-      var pick = null,
-        score = 0;
-      for (var i = 0; i < filter_sources.length; i++) {
-        var k = filter_sources[i];
-        if (sources[k].show && (habits[k] || 0) > score) {
-          score = habits[k];
-          pick = k;
-        }
-      }
-
-      if (final || Date.now() - life_start >= 1000) return pick;
-      for (var h in habits) {
-        if (habits[h] > score && !sources[h] && !absent(h)) return false;
-      }
-      return pick;
-    }
-
-    function autoPick(json, final) {
-
-      var best = null;
-      if (json.head || final) {
-        for (var i = 0; i < filter_sources.length; i++) {
-          if (sources[filter_sources[i]].show) {
-            best = filter_sources[i];
-            break;
-          }
-        }
-      }
-
-      var custom = object.lampac_custom_select;
-      if (custom) return sources[custom] ? custom : final || absent(custom) ? best : null;
-
-      var auto = object.lampac_auto_select;
-      if (auto) {
-        if (sources[auto]) return sources[auto].show ? auto : best;
-        return final || absent(auto) ? best : null;
-      }
-
-      var film = filmChoice();
-      if (film) {
-        if (sources[film]) return sources[film].show ? film : best;
-
-        var limit = hasProgress(film) ? 10500 : 4500;
-        if (!final && !absent(film) && Date.now() - life_start < limit) return null;
-        return best;
-      }
-
-      var habit = habitPick(final);
-      if (habit === false) return null;
-      return habit || best;
     }
 
     function clarificationSearchAdd(value) {
@@ -526,17 +429,17 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
           }
         } else if (type == 'sort') {
           Lampa.Select.close();
-          object.lampac_custom_select = a.source;
+          object.rest_lampac_custom_select = a.source;
           _this.changeBalanser(a.source);
         }
       };
       if (filter.addButtonBack) filter.addButtonBack();
-      filter.render().find('.filter--sort span').text(Lampa.Lang.translate('lampac_balanser'));
+      filter.render().find('.filter--sort span').text(Lampa.Lang.translate('rest_lampac_balanser'));
       scroll.body().addClass('torrent-list');
       files.appendFiles(scroll.render());
       files.appendHead(filter.render());
       scroll.minus(files.render().find('.explorer__files-head'));
-      scroll.body().append(Lampa.Template.get('lampac_content_loading'));
+      scroll.body().append(Lampa.Template.get('rest_lampac_content_loading'));
       Lampa.Controller.enable('content');
       this.loading(false);
       if (object.balanser) {
@@ -546,7 +449,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         balanser = object.balanser;
         filter_sources = [];
 
-        network.timeout(BALANCER_TIMEOUT);
         return network['native'](
           account(object.url.replace('rjson=', 'nojson=')),
           this.parse.bind(this),
@@ -618,17 +520,13 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     };
 
     this.updateBalanser = function (balanser_name) {
-      var last_select_balanser = Lampa.Storage.cache('online_last_balanser', 3000, {});
-      if (last_select_balanser[object.movie.id] !== balanser_name) addHabit(balanser_name);
+      var last_select_balanser = Lampa.Storage.cache('rest_online_last_balanser', 3000, {});
       last_select_balanser[object.movie.id] = balanser_name;
-      Lampa.Storage.set('online_last_balanser', last_select_balanser);
+      Lampa.Storage.set('rest_online_last_balanser', last_select_balanser);
     };
-
-    this.changeBalanser = function (balanser_name, auto) {
-      if (auto) {
-        object.lampac_auto_select = balanser_name;
-        delete object.lampac_custom_select;
-      } else delete object.lampac_auto_select;
+    this.changeBalanser = function (balanser_name) {
+      this.updateBalanser(balanser_name);
+      Lampa.Storage.set('rest_online_balanser', balanser_name);
       var to = this.getChoice(balanser_name);
       var from = this.getChoice();
       if (from.voice_name) to.voice_name = from.voice_name;
@@ -665,17 +563,23 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       query.push('similar=' + (object.similar ? true : false));
       query.push(
         'rchtype=' +
-        ((window.rch_nws && window.rch_nws[hostkey]
-          ? window.rch_nws[hostkey].type
-          : window.rch && window.rch[hostkey]
-            ? window.rch[hostkey].type
-            : '') || '')
+        ((window.rest_rch_nws && window.rest_rch_nws[hostkey]
+          ? window.rest_rch_nws[hostkey].type
+          : '') || '')
       );
       if (Lampa.Storage.get('account_email', ''))
         query.push('cub_id=' + Lampa.Utils.hash(Lampa.Storage.get('account_email', '')));
       return url + (url.indexOf('?') >= 0 ? '&' : '?') + query.join('&');
     };
 
+    this.getLastChoiceBalanser = function () {
+      var last_select_balanser = Lampa.Storage.cache('rest_online_last_balanser', 3000, {});
+      if (last_select_balanser[object.movie.id]) {
+        return last_select_balanser[object.movie.id];
+      } else {
+        return Lampa.Storage.get('rest_online_balanser', filter_sources.length ? filter_sources[0] : '');
+      }
+    };
     this.startSource = function (json) {
       json = json.filter(function (j) {
         return !isBlockedBalanser(balanserName(j));
@@ -685,17 +589,22 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
           var name = balanserName(j);
           sources[name] = {
             url: filmixUrl(j.url),
-            name: filmixName(j.name, j.url),
+            name: j.name,
             show: typeof j.show == 'undefined' ? true : j.show
           };
         });
         filter_sources = Lampa.Arrays.getKeys(sources);
         if (filter_sources.length) {
-
-          balanser = auto_pick || autoPick({ head: true }, true);
+          var last_select_balanser = Lampa.Storage.cache('rest_online_last_balanser', 3000, {});
+          if (last_select_balanser[object.movie.id]) {
+            balanser = last_select_balanser[object.movie.id];
+          } else {
+            balanser = Lampa.Storage.get('rest_online_balanser', filter_sources[0]);
+          }
           if (!sources[balanser]) balanser = filter_sources[0];
+          if (!sources[balanser].show && !object.rest_lampac_custom_select) balanser = filter_sources[0];
           source = sources[balanser].url;
-          Lampa.Storage.set('active_balanser', balanser);
+          Lampa.Storage.set('rest_active_balanser', balanser);
           resolve(json);
         } else {
           reject();
@@ -707,33 +616,41 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       return new Promise(function (resolve, reject) {
         var url = _this3.requestParams(Defined.localhost + 'lifeevents?memkey=' + (_this3.memkey || ''));
         var red = false;
-        var seen = 0;
-
-        life_start = Date.now();
-        var life_expired = function life_expired() {
-          return Date.now() - life_start > 15000;
+        var gou = function gou(json, any) {
+          if (json.accsdb) return reject(json);
+          var last_balanser = _this3.getLastChoiceBalanser();
+          if (!red) {
+            var _filter = json.online.filter(function (c) {
+              return any ? c.show : c.show && c.name.toLowerCase() == last_balanser;
+            });
+            if (_filter.length) {
+              red = true;
+              resolve(
+                json.online.filter(function (c) {
+                  return c.show;
+                })
+              );
+            } else if (any) {
+              reject();
+            }
+          }
         };
         var fin = function fin(call) {
-          var started = Date.now();
-          life_network.timeout(3000);
-          life_network.silent(
-            account(url + '&seen=' + seen),
+          network.timeout(3000);
+          network.silent(
+            account(url),
             function (json) {
-              if (json.accsdb) return reject(json);
-              life_pending = json.pending ? json.pending.filter(function (n) {
-                return !isBlockedBalanser(n);
-              }) : null;
-              var news = json.online.length > seen;
-              seen = json.online.length;
+              json.online = json.online.filter(function (j) {
+                return !isBlockedBalanser(balanserName(j));
+              });
+              life_wait_times++;
               filter_sources = [];
               sources = {};
-              json.online.filter(function (j) {
-                return !isBlockedBalanser(balanserName(j));
-              }).forEach(function (j) {
+              json.online.forEach(function (j) {
                 var name = balanserName(j);
                 sources[name] = {
                   url: filmixUrl(j.url),
-                  name: filmixName(j.name, j.url),
+                  name: j.name,
                   show: typeof j.show == 'undefined' ? true : j.show
                 };
               });
@@ -749,35 +666,22 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                   };
                 })
               );
-
-              var waiting = object.lampac_custom_select || object.lampac_auto_select || filmChoice();
-              if (waiting && absent(waiting)) waiting = null;
-              filter.chosen('sort', [
-                sources[balanser] ? sources[balanser].name : waiting ? waiting + ' …' : ''
-              ]);
-              var final = life_expired() || json.ready;
-              if (final) filter.render().find('.lampac-balanser-loader').remove();
-              if (!red) {
-                var pick = autoPick(json, final);
-                if (pick) {
-                  red = true;
-                  auto_pick = pick;
-                  resolve(
-                    json.online.filter(function (c) {
-                      return c.show;
-                    })
-                  );
-                } else if (final) {
-                  return reject();
-                }
-              }
-              if (!final) {
-
-                life_wait_timer = setTimeout(fin, news || Date.now() - started >= 1000 ? 500 : 1000);
+              filter.chosen('sort', [sources[balanser] ? sources[balanser].name : balanser]);
+              gou(json);
+              var lastb = _this3.getLastChoiceBalanser();
+              if (life_wait_times > 15 || json.ready) {
+                filter.render().find('.rest-lampac-balanser-loader').remove();
+                gou(json, true);
+              } else if (!red && sources[lastb] && sources[lastb].show) {
+                gou(json, true);
+                life_wait_timer = setTimeout(fin, 1000);
+              } else {
+                life_wait_timer = setTimeout(fin, 1000);
               }
             },
             function () {
-              if (life_expired()) {
+              life_wait_times++;
+              if (life_wait_times > 15) {
                 reject();
               } else {
                 life_wait_timer = setTimeout(fin, 1000);
@@ -810,7 +714,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                 .render()
                 .find('.filter--sort')
                 .append(
-                  '<span class="lampac-balanser-loader" style="width: 1.2em; height: 1.2em; margin-top: 0; background: url(./img/loader.svg) no-repeat 50% 50%; background-size: contain; margin-left: 0.5em"></span>'
+                  '<span class="rest-lampac-balanser-loader" style="width: 1.2em; height: 1.2em; margin-top: 0; background: url(./img/loader.svg) no-repeat 50% 50%; background-size: contain; margin-left: 0.5em"></span>'
                 );
               _this4.lifeSource().then(_this4.startSource).then(resolve)['catch'](reject);
             } else {
@@ -846,8 +750,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     this.request = function (url) {
       number_of_requests++;
       if (number_of_requests < 10) {
-
-        network.timeout(BALANCER_TIMEOUT);
         network['native'](account(url), this.parse.bind(this), this.doesNotAnswer.bind(this), false, {
           dataType: 'text',
           headers: addHeaders()
@@ -907,7 +809,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
           Lampa.Controller.toggle('content');
           network.clear();
         });
-        network.timeout(BALANCER_TIMEOUT);
         network['native'](
           account(file.url),
           function (json) {
@@ -1030,7 +931,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                                   elem.mark();
                                 } else {
                                   cell.url = '';
-                                  Lampa.Noty.show(Lampa.Lang.translate('lampac_nolink'));
+                                  Lampa.Noty.show(Lampa.Lang.translate('rest_lampac_nolink'));
                                 }
                                 call();
                               },
@@ -1063,9 +964,9 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                   item.mark();
                   _this5.updateBalanser(balanser);
                 } else {
-                  Lampa.Noty.show(Lampa.Lang.translate('lampac_nolink'));
+                  Lampa.Noty.show(Lampa.Lang.translate('rest_lampac_nolink'));
                 }
-              } else Lampa.Noty.show(Lampa.Lang.translate('lampac_nolink'));
+              } else Lampa.Noty.show(Lampa.Lang.translate('rest_lampac_nolink'));
             },
             true
           );
@@ -1230,7 +1131,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         elem.title = name;
         elem.time = elem.time || '';
         elem.info = info.join('<span class="online-prestige-split">●</span>');
-        var item = Lampa.Template.get('lampac_prestige_folder', {
+        var item = Lampa.Template.get('rest_lampac_prestige_folder', {
           title: escapeHtml(name),
           time: elem.time,
           info: elem.info
@@ -1272,7 +1173,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     };
 
     this.getChoice = function (for_balanser) {
-      var data = Lampa.Storage.cache('online_choice_' + (for_balanser || balanser), 3000, {});
+      var data = Lampa.Storage.cache('rest_online_choice_' + (for_balanser || balanser), 3000, {});
       var save = data[object.movie.id] || {};
       Lampa.Arrays.extend(save, {
         season: 0,
@@ -1285,9 +1186,10 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       return save;
     };
     this.saveChoice = function (choice, for_balanser) {
-      var data = Lampa.Storage.cache('online_choice_' + (for_balanser || balanser), 3000, {});
+      var data = Lampa.Storage.cache('rest_online_choice_' + (for_balanser || balanser), 3000, {});
       data[object.movie.id] = choice;
-      Lampa.Storage.set('online_choice_' + (for_balanser || balanser), data);
+      Lampa.Storage.set('rest_online_choice_' + (for_balanser || balanser), data);
+      this.updateBalanser(for_balanser || balanser);
     };
     this.replaceChoice = function (choice, for_balanser) {
       var to = this.getChoice(for_balanser);
@@ -1311,7 +1213,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       scroll.render().find('.empty').remove();
       scroll.clear();
       scroll.reset();
-      scroll.body().append(Lampa.Template.get('lampac_content_loading'));
+      scroll.body().append(Lampa.Template.get('rest_lampac_content_loading'));
     };
 
     this.loading = function (status) {
@@ -1408,11 +1310,11 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       var file_id = Lampa.Utils.hash(
         object.movie.number_of_seasons ? object.movie.original_name : object.movie.original_title
       );
-      var watched = Lampa.Storage.cache('online_watched_last', 5000, {});
+      var watched = Lampa.Storage.cache('rest_online_watched_last', 5000, {});
       if (set) {
         if (!watched[file_id]) watched[file_id] = {};
         Lampa.Arrays.extend(watched[file_id], set, true);
-        Lampa.Storage.set('online_watched_last', watched);
+        Lampa.Storage.set('rest_online_watched_last', watched);
         this.updateWatched();
       } else {
         return watched[file_id];
@@ -1430,7 +1332,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         line.forEach(function (n) {
           body.append('<span>' + escapeHtml(n) + '</span>');
         });
-      } else body.append('<span>' + Lampa.Lang.translate('lampac_no_watch_history') + '</span>');
+      } else body.append('<span>' + Lampa.Lang.translate('rest_lampac_no_watch_history') + '</span>');
     };
 
     this.draw = function (items) {
@@ -1438,10 +1340,10 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       var params = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
       if (!items.length) return this.empty();
       scroll.clear();
-      if (!object.balanser) scroll.append(Lampa.Template.get('lampac_prestige_watched', {}));
+      if (!object.balanser) scroll.append(Lampa.Template.get('rest_lampac_prestige_watched', {}));
       this.updateWatched();
       this.getEpisodes(items[0].season, function (episodes) {
-        var viewed = Lampa.Storage.cache('online_view', 5000, []);
+        var viewed = Lampa.Storage.cache('rest_online_view', 5000, []);
         var serial = object.movie.name ? true : false;
         var choice = _this8.getChoice();
         var fully = window.innerWidth > 480;
@@ -1498,13 +1400,13 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
             element.translate_voice = element.voice_name;
           }
           if (element.text && !episode) element.title = element.text;
-          element.timeline = Lampa.Timeline.view(hash_timeline, Lampa.Timeline.link ? Lampa.Timeline.link(object.movie, element.season, element.episode) : null);
+          element.timeline = Lampa.Timeline.view(hash_timeline);
           if (episode) {
             element.title = episode.name;
             if (element.info.length < 30 && episode.vote_average)
               info.push(
                 Lampa.Template.get(
-                  'lampac_prestige_rate',
+                  'rest_lampac_prestige_rate',
                   {
                     rate: parseFloat(episode.vote_average + '').toFixed(1)
                   },
@@ -1523,7 +1425,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                 return '<span>' + i + '</span>';
               })
               .join('<span class="online-prestige-split">●</span>');
-          var html = Lampa.Template.get('lampac_prestige_full', {
+          var html = Lampa.Template.get('rest_lampac_prestige_full', {
             title: escapeHtml(element.title),
             time: element.time,
             info: element.info,
@@ -1572,10 +1474,10 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
               .append('<div class="online-prestige__viewed">' + Lampa.Template.get('icon_viewed', {}, true) + '</div>');
           }
           element.mark = function () {
-            viewed = Lampa.Storage.cache('online_view', 5000, []);
+            viewed = Lampa.Storage.cache('rest_online_view', 5000, []);
             if (viewed.indexOf(hash_behold) == -1) {
               viewed.push(hash_behold);
-              Lampa.Storage.set('online_view', viewed);
+              Lampa.Storage.set('rest_online_view', viewed);
               if (html.find('.online-prestige__viewed').length == 0) {
                 html
                   .find('.online-prestige__img')
@@ -1605,11 +1507,11 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
             });
           };
           element.unmark = function () {
-            viewed = Lampa.Storage.cache('online_view', 5000, []);
+            viewed = Lampa.Storage.cache('rest_online_view', 5000, []);
             if (viewed.indexOf(hash_behold) !== -1) {
               Lampa.Arrays.remove(viewed, hash_behold);
-              Lampa.Storage.set('online_view', viewed);
-              Lampa.Storage.remove('online_view', hash_behold);
+              Lampa.Storage.set('rest_online_view', viewed);
+              Lampa.Storage.remove('rest_online_view', hash_behold);
               html.find('.online-prestige__viewed').remove();
             }
           };
@@ -1656,7 +1558,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
             if (episode.vote_average)
               info.push(
                 Lampa.Template.get(
-                  'lampac_prestige_rate',
+                  'rest_lampac_prestige_rate',
                   {
                     rate: parseFloat(episode.vote_average + '').toFixed(1)
                   },
@@ -1668,7 +1570,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
             var now = Date.now();
             var day = Math.round((air.getTime() - now) / (24 * 60 * 60 * 1000));
             var txt = Lampa.Lang.translate('full_episode_days_left') + ': ' + day;
-            var html = Lampa.Template.get('lampac_prestige_full', {
+            var html = Lampa.Template.get('rest_lampac_prestige_full', {
               time: Lampa.Utils.secondsToTime((episode ? episode.runtime : object.movie.runtime) * 60, true),
               info: info.length
                 ? info
@@ -1688,8 +1590,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
               .append(
                 Lampa.Timeline.render(
                   Lampa.Timeline.view(
-                    Lampa.Utils.hash([season, episode.episode_number, object.movie.original_title].join('')),
-					Lampa.Timeline.link ? Lampa.Timeline.link(object.movie, season, episode.episode_number) : null
+                    Lampa.Utils.hash([season, episode.episode_number, object.movie.original_title].join(''))
                   )
                 )
               );
@@ -1757,7 +1658,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
               player: 'lampa'
             });
             menu.push({
-              title: Lampa.Lang.translate('lampac_video'),
+              title: Lampa.Lang.translate('rest_lampac_video'),
               separator: true
             });
             menu.push({
@@ -1778,7 +1679,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                 copylink: true
               });
             }
-            if (window.lampac_online_context_menu) window.lampac_online_context_menu.push(menu, extra, params);
+            if (window.rest_lampac_online_context_menu) window.rest_lampac_online_context_menu.push(menu, extra, params);
             menu.push({
               title: Lampa.Lang.translate('more'),
               separator: true
@@ -1790,16 +1691,16 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
               params.element.translate_voice
             ) {
               menu.push({
-                title: Lampa.Lang.translate('lampac_voice_subscribe'),
+                title: Lampa.Lang.translate('rest_lampac_voice_subscribe'),
                 subscribe: true
               });
             }
             menu.push({
-              title: Lampa.Lang.translate('lampac_clear_all_marks'),
+              title: Lampa.Lang.translate('rest_lampac_clear_all_marks'),
               clearallmark: true
             });
             menu.push({
-              title: Lampa.Lang.translate('lampac_clear_all_timecodes'),
+              title: Lampa.Lang.translate('rest_lampac_clear_all_timecodes'),
               timeclearall: true
             });
             Lampa.Select.show({
@@ -1814,7 +1715,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                 if (a.timeclear) params.element.timeclear();
                 if (a.clearallmark) params.onClearAllMark();
                 if (a.timeclearall) params.onClearAllTime();
-                if (window.lampac_online_context_menu) window.lampac_online_context_menu.onSelect(a, params);
+                if (window.rest_lampac_online_context_menu) window.rest_lampac_online_context_menu.onSelect(a, params);
                 Lampa.Controller.toggle(enabled);
                 if (a.player) {
                   Lampa.Player.runas(a.player);
@@ -1868,10 +1769,10 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                       voice: params.element.translate_voice
                     },
                     function () {
-                      Lampa.Noty.show(Lampa.Lang.translate('lampac_voice_success'));
+                      Lampa.Noty.show(Lampa.Lang.translate('rest_lampac_voice_success'));
                     },
                     function () {
-                      Lampa.Noty.show(Lampa.Lang.translate('lampac_voice_error'));
+                      Lampa.Noty.show(Lampa.Lang.translate('rest_lampac_voice_error'));
                     }
                   );
                 }
@@ -1881,12 +1782,12 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
           params.onFile(show);
         })
         .on('hover:focus', function () {
-          if (Lampa.Helper) Lampa.Helper.show('online_file', Lampa.Lang.translate('helper_online_file'), params.html);
+          if (Lampa.Helper) Lampa.Helper.show('rest_online_file', Lampa.Lang.translate('rest_helper_online_file'), params.html);
         });
     };
 
     this.empty = function () {
-      var html = Lampa.Template.get('lampac_does_not_answer', {});
+      var html = Lampa.Template.get('rest_lampac_does_not_answer', {});
       html.find('.online-empty__buttons').remove();
       html.find('.online-empty__title').text(Lampa.Lang.translate('empty_title_two'));
       html.find('.online-empty__time').text(Lampa.Lang.translate('empty_text'));
@@ -1895,7 +1796,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       this.loading(false);
     };
     this.noConnectToServer = function (er) {
-      var html = Lampa.Template.get('lampac_does_not_answer', {});
+      var html = Lampa.Template.get('rest_lampac_does_not_answer', {});
       html.find('.online-empty__buttons').remove();
       html.find('.online-empty__title').text(Lampa.Lang.translate('title_error'));
       html
@@ -1903,7 +1804,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         .text(
           er && er.accsdb
             ? er.msg
-            : Lampa.Lang.translate('lampac_does_not_answer_text').replace(
+            : Lampa.Lang.translate('rest_lampac_does_not_answer_text').replace(
                 '{balanser}',
                 sources[balanser] ? sources[balanser].name : balanser
               )
@@ -1915,7 +1816,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     this.doesNotAnswer = function (er) {
       var _this9 = this;
       this.reset();
-      var html = Lampa.Template.get('lampac_does_not_answer', {
+      var html = Lampa.Template.get('rest_lampac_does_not_answer', {
         balanser: balanser
       });
       if (er && er.accsdb) html.find('.online-empty__title').html(er.msg);
@@ -1936,16 +1837,12 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         html.find('.timeout').text(tic);
         if (tic == 0) {
           stopBalanserTimer();
-
-          var keys = Lampa.Arrays.getKeys(sources).filter(function (k) {
-            return sources[k].show || k == balanser;
-          });
-          if (keys.length < 2) keys = Lampa.Arrays.getKeys(sources);
+          var keys = Lampa.Arrays.getKeys(sources);
           var indx = keys.indexOf(balanser);
           var next = keys[indx + 1];
           if (!next) next = keys[0];
           balanser = next;
-          if (Lampa.Activity.active().activity == _this9.activity) _this9.changeBalanser(balanser, true);
+          if (Lampa.Activity.active().activity == _this9.activity) _this9.changeBalanser(balanser);
         }
       };
       Lampa.Timer.add(1000, balanser_timer_tick);
@@ -2008,7 +1905,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       clearTimeout(life_wait_timer);
       clearTimeout(number_of_requests_timer);
       network.clear();
-      life_network.clear();
     }
 
     this.pause = function () {
@@ -2050,7 +1946,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                     item.title = Lampa.Utils.capitalizeFirstLetter(item.title);
                     item.release_date = item.year || '0000';
                     item.balanser = spiderUri;
-                    item.source = 'lampac';
+                    item.source = 'rest_lampac';
                     if (item.img !== undefined) {
                       if (item.img.charAt(0) === '/') item.img = Defined.localhost + item.img.substring(1);
                       if (item.img.indexOf('/proxyimg') !== -1) item.img = account(item.img);
@@ -2065,7 +1961,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
                         title: name,
                         results: cards
                       },
-                      'lampac'
+                      'rest_lampac'
                     )
                   );
                 }
@@ -2142,7 +2038,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         Lampa.Activity.push({
           url: params.element.url,
           title: 'Lampac - ' + params.element.title,
-          component: 'lampac',
+          component: 'rest_lampac',
           movie: params.element,
           page: 1,
           search: params.element.title,
@@ -2159,18 +2055,17 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
   function startPlugin() {
     if (window.lampa_settings && window.lampa_settings.read_only) return;
 
-    window.lampac_plugin = true;
-    Lampa.Component.add('lampac', component);
+    Lampa.Component.add('rest_lampac', component);
     var manifest = {
       type: 'video',
       version: LAMPAC_VERSION,
-      name: 'Lampac',
+      name: 'Rest',
       description: 'Плагин для просмотра онлайн сериалов и фильмов',
-      component: 'lampac',
-      icon: GORSOVET_ICON,
+      component: 'rest_lampac',
+      icon: REST_ICON,
       onContextMenu: function onContextMenu(object) {
         return {
-          name: Lampa.Lang.translate('lampac_watch'),
+          name: Lampa.Lang.translate('rest_lampac_watch'),
           description: ''
         };
       },
@@ -2182,8 +2077,8 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
         Lampa.Activity.push({
           url: '',
-          title: Lampa.Lang.translate('title_online'),
-          component: 'lampac',
+          title: Lampa.Lang.translate('rest_title_online'),
+          component: 'rest_lampac',
           search: all[id] ? all[id] : object.title,
           search_one: object.title,
           search_two: object.original_title,
@@ -2193,114 +2088,124 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         });
       }
     };
-    addSourceSearch('Spider', 'spider');
-    addSourceSearch('Anime', 'spider/anime');
-    Lampa.Manifest.plugins = manifest;
+    addSourceSearch('Rest', 'spider');
+    addSourceSearch('Rest - Anime', 'spider/anime');
+    if (Array.isArray(Lampa.Manifest.plugins)) {
+      if (!Lampa.Manifest.plugins.some(function (entry) { return entry && entry.component === 'rest_lampac'; })) {
+        Lampa.Manifest.plugins.push(manifest);
+      }
+    } else if (Lampa.Manifest.plugins) {
+      if (Lampa.Manifest.plugins.component !== 'rest_lampac') {
+        Lampa.Manifest.plugins = [Lampa.Manifest.plugins, manifest];
+      }
+    } else {
+      Lampa.Manifest.plugins = manifest;
+    }
     Lampa.Lang.add({
-      lampac_watch: {
+      rest_lampac_watch: {
 
         ru: 'Смотреть онлайн',
         en: 'Watch online',
         uk: 'Дивитися онлайн',
         zh: '在线观看'
       },
-      lampac_video: {
+      rest_lampac_video: {
 
         ru: 'Видео',
         en: 'Video',
         uk: 'Відео',
         zh: '视频'
       },
-      lampac_no_watch_history: {
+      rest_lampac_no_watch_history: {
         ru: 'Нет истории просмотра',
         en: 'No browsing history',
         uk: 'Немає історії перегляду',
         zh: '没有浏览历史'
       },
-      lampac_nolink: {
+      rest_lampac_nolink: {
         ru: 'Не удалось извлечь ссылку',
         uk: 'Неможливо отримати посилання',
         en: 'Failed to fetch link',
         zh: '获取链接失败'
       },
-      lampac_balanser: {
+      rest_lampac_balanser: {
 
         ru: 'Источник',
         uk: 'Джерело',
         en: 'Source',
         zh: '来源'
       },
-      helper_online_file: {
+      rest_helper_online_file: {
 
         ru: 'Удерживайте клавишу "ОК" для вызова контекстного меню',
         uk: 'Утримуйте клавішу "ОК" для виклику контекстного меню',
         en: 'Hold the "OK" key to bring up the context menu',
         zh: '按住“确定”键调出上下文菜单'
       },
-      title_online: {
+      rest_title_online: {
 
         ru: 'Онлайн',
         uk: 'Онлайн',
         en: 'Online',
         zh: '在线的'
       },
-      lampac_voice_subscribe: {
+      rest_lampac_voice_subscribe: {
 
         ru: 'Подписаться на перевод',
         uk: 'Підписатися на переклад',
         en: 'Subscribe to translation',
         zh: '订阅翻译'
       },
-      lampac_voice_success: {
+      rest_lampac_voice_success: {
 
         ru: 'Вы успешно подписались',
         uk: 'Ви успішно підписалися',
         en: 'You have successfully subscribed',
         zh: '您已成功订阅'
       },
-      lampac_voice_error: {
+      rest_lampac_voice_error: {
 
         ru: 'Возникла ошибка',
         uk: 'Виникла помилка',
         en: 'An error has occurred',
         zh: '发生了错误'
       },
-      lampac_clear_all_marks: {
+      rest_lampac_clear_all_marks: {
 
         ru: 'Очистить все метки',
         uk: 'Очистити всі мітки',
         en: 'Clear all labels',
         zh: '清除所有标签'
       },
-      lampac_clear_all_timecodes: {
+      rest_lampac_clear_all_timecodes: {
 
         ru: 'Очистить все тайм-коды',
         uk: 'Очистити всі тайм-коди',
         en: 'Clear all timecodes',
         zh: '清除所有时间代码'
       },
-      lampac_change_balanser: {
+      rest_lampac_change_balanser: {
 
         ru: 'Изменить балансер',
         uk: 'Змінити балансер',
         en: 'Change balancer',
         zh: '更改平衡器'
       },
-      lampac_balanser_dont_work: {
+      rest_lampac_balanser_dont_work: {
 
         ru: 'Поиск на ({balanser}) не дал результатов',
         uk: 'Пошук на ({balanser}) не дав результатів',
         en: 'Search on ({balanser}) did not return any results',
         zh: '搜索 ({balanser}) 未返回任何结果'
       },
-      lampac_balanser_timeout: {
+      rest_lampac_balanser_timeout: {
 
         ru: 'Источник будет переключен автоматически через <span class="timeout">10</span> секунд.',
         uk: 'Джерело буде автоматично переключено через <span class="timeout">10</span> секунд.',
         en: 'The source will be switched automatically after <span class="timeout">10</span> seconds.',
         zh: '平衡器将在<span class="timeout">10</span>秒内自动切换。'
       },
-      lampac_does_not_answer_text: {
+      rest_lampac_does_not_answer_text: {
         ru: 'Поиск на ({balanser}) не дал результатов',
         uk: 'Пошук на ({balanser}) не дав результатів',
         en: 'Search on ({balanser}) did not return any results',
@@ -2703,14 +2608,14 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
     var LAMPAC_TEMPLATE_DOES_NOT_ANSWER = [
       '<div class="online-empty">',
       '  <div class="online-empty__title">',
-      '    #{lampac_balanser_dont_work}',
+      '    #{rest_lampac_balanser_dont_work}',
       '  </div>',
       '  <div class="online-empty__time">',
-      '    #{lampac_balanser_timeout}',
+      '    #{rest_lampac_balanser_timeout}',
       '  </div>',
       '  <div class="online-empty__buttons">',
       '    <div class="online-empty__button selector cancel">#{cancel}</div>',
-      '    <div class="online-empty__button selector change">#{lampac_change_balanser}</div>',
+      '    <div class="online-empty__button selector change">#{rest_lampac_change_balanser}</div>',
       '  </div>',
       '  <div class="online-empty__templates">',
       '    <div class="online-empty-template">',
@@ -2771,33 +2676,34 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
       '</div>'
     ].join('\n');
 
-    Lampa.Template.add('lampac_css', lampacCssHtml());
-    $('body').append(Lampa.Template.get('lampac_css', {}, true));
+    Lampa.Template.add('rest_lampac_css', lampacCssHtml());
+    $('body').append(Lampa.Template.get('rest_lampac_css', {}, true));
 
     function resetTemplates() {
-      Lampa.Template.add('lampac_prestige_full', LAMPAC_TEMPLATE_PRESTIGE_FULL);
-      Lampa.Template.add('lampac_content_loading', LAMPAC_TEMPLATE_CONTENT_LOADING);
-      Lampa.Template.add('lampac_does_not_answer', LAMPAC_TEMPLATE_DOES_NOT_ANSWER);
-      Lampa.Template.add('lampac_prestige_rate', LAMPAC_TEMPLATE_PRESTIGE_RATE);
-      Lampa.Template.add('lampac_prestige_folder', LAMPAC_TEMPLATE_PRESTIGE_FOLDER);
-      Lampa.Template.add('lampac_prestige_watched', LAMPAC_TEMPLATE_PRESTIGE_WATCHED);
+      Lampa.Template.add('rest_lampac_prestige_full', LAMPAC_TEMPLATE_PRESTIGE_FULL);
+      Lampa.Template.add('rest_lampac_content_loading', LAMPAC_TEMPLATE_CONTENT_LOADING);
+      Lampa.Template.add('rest_lampac_does_not_answer', LAMPAC_TEMPLATE_DOES_NOT_ANSWER);
+      Lampa.Template.add('rest_lampac_prestige_rate', LAMPAC_TEMPLATE_PRESTIGE_RATE);
+      Lampa.Template.add('rest_lampac_prestige_folder', LAMPAC_TEMPLATE_PRESTIGE_FOLDER);
+      Lampa.Template.add('rest_lampac_prestige_watched', LAMPAC_TEMPLATE_PRESTIGE_WATCHED);
     }
 
     var LAMPAC_FULL_CARD_BUTTON = [
-      '<div class="full-start__button selector view--online lampac--button" data-subtitle="' +
+      '<div class="full-start__button selector view--online rest-lampac--button" data-subtitle="' +
         manifest.name +
         ' v' +
         manifest.version +
         '">',
-      GORSOVET_ICON,
-      '  <span>#{title_online}</span>',
+      REST_ICON,
+      '  <span>#{rest_title_online}</span>',
       '</div>'
     ].join('\n');
     var button = LAMPAC_FULL_CARD_BUTTON;
     resetTemplates();
 
     function addButton(e) {
-      if (e.render.find('.lampac--button').length) return;
+      if (!e.render || !e.render.length) return;
+      if (e.render.parent().find('.rest-lampac--button').length) return;
       var btn = $(Lampa.Lang.translate(button));
 
       btn.on('hover:enter', function () {
@@ -2808,8 +2714,8 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
 
         Lampa.Activity.push({
           url: '',
-          title: Lampa.Lang.translate('title_online'),
-          component: 'lampac',
+          title: Lampa.Lang.translate('rest_title_online'),
+          component: 'rest_lampac',
           search: all[id] ? all[id] : e.movie.title,
           search_one: e.movie.title,
           search_two: e.movie.original_title,
@@ -2844,6 +2750,7 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         'rezka',
         'getstv',
         'kinopub',
+        'zetflixdb',
         'hdvb',
         'kodik',
         'bamboo',
@@ -2879,7 +2786,6 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         'videoseed',
         'iptvonline',
         'kinoflix',
-        'leproduction',
         'vkmovie',
         'kinogo',
         'kinobase',
@@ -2889,10 +2795,11 @@ window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection)
         'dreamerscast'
       ];
       balansers_sync.forEach(function (name) {
-        Lampa.Storage.sync('online_choice_' + name, 'object_object');
+        Lampa.Storage.sync('rest_online_choice_' + name, 'object_object');
       });
-      Lampa.Storage.sync('online_watched_last', 'object_object');
+      Lampa.Storage.sync('rest_online_watched_last', 'object_object');
     }
+    window.rest_lampac_plugin = true;
   }
-  if (!window.lampac_plugin) startPlugin();
+  if (!window.rest_lampac_plugin) startPlugin();
 })();
