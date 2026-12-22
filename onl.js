@@ -1,33 +1,22 @@
 (function () {
   'use strict';
 
-  if (window.onli_lampac_plugin) return;
-
-  var _d = function (v) { return decodeURIComponent(escape(atob(v))); };
-  var FILMIX_SERVER = _d('aHR0cHM6Ly9sYW1wYS5hemhhcmtvdi5ydS8=');
-  var FILMIX_UID = _d('YXpoYXJrb3Y=');
-  var FILMIX_NWS_ID = _d('ZmVuZTVtMDg0Y3Z1NWtwaXUxazhlZjQ3eHhlbmtn');
-  var LAMPAC_SERVER = _d('aHR0cDovLzE0NC4xMjQuMjM1LjE1Mjo5MTE4');
-  var LAMPAC_HOST = LAMPAC_SERVER.replace('http://', '').replace('https://', '');
-  var KINOPUB_SERVER = _d('aHR0cDovLzE1MC4yNDEuNjkuMTk5OjkxMTg=');
-  var ONL_ICON = '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M27 7H5a2 2 0 00-2 2v14a2 2 0 002 2h22a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M7 13l3 6.5 3-6.5M16.5 13v6.5M20.5 17.275h1.48c.651 0 1.277-.275 1.721-.75a2.338 2.338 0 00.215-2.932 1.394 1.394 0 00-1.14-.593H20.5v4.275zm0 0V19.5"/></svg>';
-
-  var LAMPAC_VERSION = '1.9.0';
+  var LAMPAC_VERSION = '1.9.1';
   var REQUEST_TIMEOUT = 10000;
   var BALANCER_TIMEOUT = 60000;
 
   var Defined = {
     api: 'lampac',
-    localhost: LAMPAC_SERVER + '/',
+    localhost: 'http://150.241.69.199:9118/',
     apn: ''
   };
 
   var balansers_with_search;
 
-  var unic_id = Lampa.Storage.get('onli_lampac_unic_id', '');
+  var unic_id = Lampa.Storage.get('lampac_unic_id', '');
   if (!unic_id) {
     unic_id = Lampa.Utils.uid(8).toLowerCase();
-    Lampa.Storage.set('onli_lampac_unic_id', unic_id);
+    Lampa.Storage.set('lampac_unic_id', unic_id);
   }
 
     function getAndroidVersion() {
@@ -43,12 +32,12 @@
   }
 }
 
-var hostkey = LAMPAC_HOST;
+var hostkey = 'http://150.241.69.199:9118'.replace('http://', '').replace('https://', '');
 
-if (!window.onli_rch_nws || !window.onli_rch_nws[hostkey]) {
-  if (!window.onli_rch_nws) window.onli_rch_nws = {};
+if (!window.rch_nws || !window.rch_nws[hostkey]) {
+  if (!window.rch_nws) window.rch_nws = {};
 
-  window.onli_rch_nws[hostkey] = {
+  window.rch_nws[hostkey] = {
     type: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : undefined,
     startTypeInvoke: false,
     rchRegistry: false,
@@ -56,19 +45,19 @@ if (!window.onli_rch_nws || !window.onli_rch_nws[hostkey]) {
   };
 }
 
-window.onli_rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
-  if (!window.onli_rch_nws[hostkey].startTypeInvoke) {
-    window.onli_rch_nws[hostkey].startTypeInvoke = true;
+window.rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
+  if (!window.rch_nws[hostkey].startTypeInvoke) {
+    window.rch_nws[hostkey].startTypeInvoke = true;
 
     var check = function check(good) {
-      window.onli_rch_nws[hostkey].type = Lampa.Platform.is('android') ? 'apk' : good ? 'cors' : 'web';
+      window.rch_nws[hostkey].type = Lampa.Platform.is('android') ? 'apk' : good ? 'cors' : 'web';
       call();
     };
 
     if (Lampa.Platform.is('android') || Lampa.Platform.is('tizen')) check(true);
     else {
       var net = new Lampa.Reguest();
-      net.silent(LAMPAC_SERVER.indexOf(location.host) >= 0 ? 'https://github.com/' : host + '/cors/check', function() {
+      net.silent('http://150.241.69.199:9118'.indexOf(location.host) >= 0 ? 'https://github.com/' : host + '/cors/check', function() {
         check(true);
       }, function() {
         check(false);
@@ -79,20 +68,20 @@ window.onli_rch_nws[hostkey].typeInvoke = function rchtypeInvoke(host, call) {
   } else call();
 };
 
-window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnection) {
-  window.onli_rch_nws[hostkey].typeInvoke(LAMPAC_SERVER, function() {
+window.rch_nws[hostkey].Registry = function RchRegistry(client, startConnection) {
+  window.rch_nws[hostkey].typeInvoke('http://150.241.69.199:9118', function() {
 
     client.invoke("RchRegistry", {
       host: location.host,
-      rchtype: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : (window.onli_rch_nws[hostkey].type || 'web'),
-      apkVersion: Lampa.Platform.is('android') ? (window.onli_rch_nws[hostkey].apkVersion || 0) : 0,
+      rchtype: Lampa.Platform.is('android') ? 'apk' : Lampa.Platform.is('tizen') ? 'cors' : (window.rch_nws[hostkey].type || 'web'),
+      apkVersion: Lampa.Platform.is('android') ? (window.rch_nws[hostkey].apkVersion || 0) : 0,
       player: Lampa.Storage.field('player')
     });
 
-    if (window.onli_rch_nws[hostkey].rchRegistry)
+    if (window.rch_nws[hostkey].rchRegistry)
       return;
 
-    window.onli_rch_nws[hostkey].rchRegistry = true;
+    window.rch_nws[hostkey].rchRegistry = true;
 
     var handled = false;
     client.on('RchRegistry', function (clientIp, connectionId, rchtype) {
@@ -107,7 +96,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
 	  
 	  function sendResult(uri, html) {
 	    $.ajax({
-	      url: LAMPAC_SERVER + '/rch/' + uri + '?id=' + rchId,
+	      url: 'http://150.241.69.199:9118/rch/' + uri + '?id=' + rchId,
 	      type: 'POST',
 	      data: html,
 	      async: true,
@@ -178,7 +167,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
 
     client.on('Connected', function(connectionId) {
       console.log('RCH', 'ConnectionId: ' + connectionId);
-      window.onli_rch_nws[hostkey].connectionId = connectionId;
+      window.rch_nws[hostkey].connectionId = connectionId;
     });
     client.on('Closed', function() {
       console.log('RCH', 'Connection closed');
@@ -189,13 +178,13 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
   });
 };
 
-  window.onli_rch_nws[hostkey].typeInvoke(LAMPAC_SERVER, function() {});
+  window.rch_nws[hostkey].typeInvoke('http://150.241.69.199:9118', function() {});
 
   function rchInvoke(json, call) {
-    if (!window.onli_nwsClient) 
-      window.onli_nwsClient = {};
+    if (!window.nwsClient) 
+      window.nwsClient = {};
 
-    var client = window.onli_nwsClient[hostkey];
+    var client = window.nwsClient[hostkey];
     if (client && client.connectionId != null) {
       call();
     }
@@ -206,23 +195,23 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       });
     }
     else {
-      window.onli_nwsClient[hostkey] = new NativeWsClient(json.nws, {
+      window.nwsClient[hostkey] = new NativeWsClient(json.nws, {
         autoReconnect: true
       });
 
-      window.onli_nwsClient[hostkey].on('Connected', function(connectionId) {
-        window.onli_rch_nws[hostkey].Registry(window.onli_nwsClient[hostkey], function() {
+      window.nwsClient[hostkey].on('Connected', function(connectionId) {
+        window.rch_nws[hostkey].Registry(window.nwsClient[hostkey], function() {
           call();
         });
       });
 
-      window.onli_nwsClient[hostkey].connect();
+      window.nwsClient[hostkey].connect();
     }
   }
 
   function rchRun(json, call) {
     if (typeof NativeWsClient == 'undefined') {
-      Lampa.Utils.putScript([LAMPAC_SERVER + "/js/nws-client-es5.js?v21042026"], function() {}, false, function() {
+      Lampa.Utils.putScript(["http://150.241.69.199:9118/js/nws-client-es5.js?v21042026"], function() {}, false, function() {
         rchInvoke(json, call);
       }, true);
     } else {
@@ -230,40 +219,18 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     }
   }
 
-  function isFilmixUrl(url) {
-    return /\/lite\/filmix(?:\?|$)/i.test(String(url || ''));
-  }
-
-  function filmixUrl(url) {
-    var value = String(url || '');
-    if (!isFilmixUrl(value)) return value;
-    var at = value.indexOf('?');
-    return FILMIX_SERVER + 'lite/filmix' + (at >= 0 ? value.slice(at) : '');
-  }
-
-  function filmixName(name, url) {
-    var value = String(name || '');
-    if (!isFilmixUrl(url)) return value;
-    return value.replace(/480p/gi, '2160p');
-  }
-
-  var BLOCKED_BALANSERS = ['pizdatoehd', 'pidatoehd', 'phantom', 'mirage', 'collaps', 'pidtor'];
-
-  function isBlockedBalanser(value) {
-    var name = String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    return BLOCKED_BALANSERS.some(function (blocked) {
-      return name.indexOf(blocked) !== -1;
-    });
+  function escapeHtml(text) {
+    return $('<div></div>').text(text == null ? '' : text).html();
   }
 
   function account(url) {
-    url = filmixUrl(url + '');
+    url = url + '';
     if (url.indexOf('account_email=') == -1) {
       var email = Lampa.Storage.get('account_email');
       if (email) url = Lampa.Utils.addUrlComponent(url, 'account_email=' + encodeURIComponent(email));
     }
     if (url.indexOf('uid=') == -1) {
-      var uid = isFilmixUrl(url) ? FILMIX_UID : Lampa.Storage.get('onli_lampac_unic_id', '');
+      var uid = Lampa.Storage.get('lampac_unic_id', '');
       if (uid) url = Lampa.Utils.addUrlComponent(url, 'uid=' + encodeURIComponent(uid));
     }
     if (url.indexOf('token=') == -1) {
@@ -271,7 +238,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       if (token != '') url = Lampa.Utils.addUrlComponent(url, 'token=');
     }
     if (url.indexOf('nws_id=') == -1) {
-      var nws_id = isFilmixUrl(url) ? FILMIX_NWS_ID : Lampa.Storage.get('onli_lampac_nws_id', '');
+      var nws_id = Lampa.Storage.get('lampac_nws_id', '');
       if (nws_id) url = Lampa.Utils.addUrlComponent(url, 'nws_id=' + encodeURIComponent(nws_id));
     }
     return url;
@@ -291,8 +258,12 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
 
   function component(object) {
     // ── state & UI scaffold ──
+    var comp = this;
     var network = new Network();
     network.timeout(BALANCER_TIMEOUT);
+    // отдельный для long-poll lifeevents: reset()/network.clear() не обрывают опрос,
+    // а его таймаут 3с не достаётся запросам к балансеру
+    var life_network = new Network();
     var scroll = new Lampa.Scroll({
       mask: true,
       over: true
@@ -308,8 +279,10 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     var images = [];
     var number_of_requests = 0;
     var number_of_requests_timer;
-    var life_wait_times = 0;
     var life_wait_timer;
+    var life_start = 0;
+    var life_pending = null; // ещё проверяются (с сервера); null — неизвестно (старый сервер / без life)
+    var auto_pick = null;
     var filter_sources = {};
     var filter_translate = {
       season: Lampa.Lang.translate('torrent_serial_season'),
@@ -332,7 +305,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     if (balansers_with_search == undefined) {
       network.timeout(REQUEST_TIMEOUT);
       network.silent(
-        account(LAMPAC_SERVER + '/lite/withsearch'),
+        account('http://150.241.69.199:9118/lite/withsearch'),
         function (json) {
           balansers_with_search = json;
         },
@@ -348,59 +321,134 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       return (bals || name).toLowerCase();
     }
 
-    function ensureKinopub(json) {
-      var found = false;
-      json.forEach(function (j) {
-        if (balanserName(j) === 'kinopub') {
-          found = true;
-          j.url = KINOPUB_SERVER + '/lite/kinopub';
-          j.show = true;
-        }
-      });
-      if (!found) {
-        var kp = {
-          name: 'KinoPub - 2160p',
-          url: KINOPUB_SERVER + '/lite/kinopub',
-          balanser: 'kinopub',
-          show: true
-        };
-        var pos = -1;
-        json.forEach(function (j, i) {
-          if (balanserName(j) === 'filmix') pos = i;
-        });
-        if (pos >= 0) json.splice(pos + 1, 0, kp);
-        else json.push(kp);
+    // ── автовыбор балансера ──
+    // Предпочтения пишутся только при запуске видео (updateBalanser): выбор тайтла + привычка.
+    // Привычка — счёт с затуханием, +1 только когда тайтл впервые смотрят на этом балансере,
+    // поэтому сериал на 500 серий не накручивает её; хранилище — пара на балансер.
+    // балансер точно не придёт: не проверен и сервер не числит его среди проверяемых
+    function absent(name) {
+      return !sources[name] && life_pending !== null && life_pending.indexOf(name) < 0;
+    }
+
+    function filmChoice() {
+      return Lampa.Storage.cache('online_last_balanser', 3000, {})[object.movie.id];
+    }
+
+    function hasProgress(name) {
+      var choice = comp.getChoice(name);
+      return Lampa.Arrays.getKeys(choice.episodes_view || {}).length > 0;
+    }
+
+    function addHabit(name) {
+      var habits = Lampa.Storage.get('online_balanser_habits', '{}');
+      for (var k in habits) {
+        habits[k] *= 0.85;
+        if (habits[k] < 0.05) delete habits[k];
       }
-      return json;
+      habits[name] = (habits[name] || 0) + 1;
+      Lampa.Storage.set('online_balanser_habits', habits);
+    }
+
+    function getHabits() {
+      var habits = Lampa.Storage.get('online_balanser_habits', '{}');
+      // перенос старого глобального выбора, чтобы любимый балансер не потерялся после обновления
+      var legacy = Lampa.Storage.get('online_balanser', '');
+      if (legacy && !Lampa.Arrays.getKeys(habits).length) {
+        habits[legacy] = 1;
+        Lampa.Storage.set('online_balanser_habits', habits);
+      }
+      return habits;
+    }
+
+    // самый привычный из уже проверенных рабочих; при равенстве — порядок сервера (приоритет).
+    // Пока не прошла ~1с, ждём (false), если есть более привычный, ещё не проверенный балансер —
+    // иначе побеждал бы просто самый быстрый из привычных. null — привычных среди рабочих нет
+    function habitPick(final) {
+      var habits = getHabits();
+      var pick = null,
+        score = 0;
+      for (var i = 0; i < filter_sources.length; i++) {
+        var k = filter_sources[i];
+        if (sources[k].show && (habits[k] || 0) > score) {
+          score = habits[k];
+          pick = k;
+        }
+      }
+      // ждём и когда рабочих привычных ещё нет вовсе (pick == null, score == 0)
+      if (final || Date.now() - life_start >= 1000) return pick;
+      for (var h in habits) {
+        if (habits[h] > score && !sources[h] && !absent(h)) return false;
+      }
+      return pick;
+    }
+
+    // какой балансер запускать; null — ещё ждём. final — проверка закончена (ready/таймаут)
+    function autoPick(json, final) {
+      // лучший по приоритету известен, когда сервер прислал head (все приоритетнее проверены)
+      var best = null;
+      if (json.head || final) {
+        for (var i = 0; i < filter_sources.length; i++) {
+          if (sources[filter_sources[i]].show) {
+            best = filter_sources[i];
+            break;
+          }
+        }
+      }
+
+      // ручной выбор в фильтре — держим даже нерабочий (покажет свою ошибку)
+      var custom = object.lampac_custom_select;
+      if (custom) return sources[custom] ? custom : final || absent(custom) ? best : null;
+
+      // автопереключение после «не отвечает» — выбор тайтла не учитываем, иначе вернёмся к нему же
+      var auto = object.lampac_auto_select;
+      if (auto) {
+        if (sources[auto]) return sources[auto].show ? auto : best;
+        return final || absent(auto) ? best : null;
+      }
+
+      // уже смотрели этот тайтл — продолжаем на том же балансере
+      var film = filmChoice();
+      if (film) {
+        if (sources[film]) return sources[film].show ? film : best;
+        // сериал с прогрессом ждём до таймаута проверки (своя озвучка и серии), остальное ~4.5с;
+        // если его нет в списке этого тайтла — не ждём вовсе
+        var limit = hasProgress(film) ? 10500 : 4500;
+        if (!final && !absent(film) && Date.now() - life_start < limit) return null;
+        return best;
+      }
+
+      var habit = habitPick(final);
+      if (habit === false) return null; // ждём более привычного, лучшим по приоритету его не перебиваем
+      return habit || best;
     }
 
     function clarificationSearchAdd(value) {
       var id = Lampa.Utils.hash(
         object.movie.number_of_seasons ? object.movie.original_name : object.movie.original_title
       );
-      var all = Lampa.Storage.get('onli_clarification_search', '{}');
+      var all = Lampa.Storage.get('clarification_search', '{}');
 
       all[id] = value;
 
-      Lampa.Storage.set('onli_clarification_search', all);
+      Lampa.Storage.set('clarification_search', all);
     }
 
     function clarificationSearchDelete() {
       var id = Lampa.Utils.hash(
         object.movie.number_of_seasons ? object.movie.original_name : object.movie.original_title
       );
-      var all = Lampa.Storage.get('onli_clarification_search', '{}');
+      var all = Lampa.Storage.get('clarification_search', '{}');
 
       delete all[id];
 
-      Lampa.Storage.set('onli_clarification_search', all);
+      Lampa.Storage.set('clarification_search', all);
     }
 
     function clarificationSearchGet() {
       var id = Lampa.Utils.hash(
         object.movie.number_of_seasons ? object.movie.original_name : object.movie.original_title
       );
-      var all = Lampa.Storage.get('onli_clarification_search', '{}');
+      var all = Lampa.Storage.get('clarification_search', '{}');
 
       return all[id];
     }
@@ -461,17 +509,17 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
           }
         } else if (type == 'sort') {
           Lampa.Select.close();
-          object.onli_lampac_custom_select = a.source;
+          object.lampac_custom_select = a.source;
           _this.changeBalanser(a.source);
         }
       };
       if (filter.addButtonBack) filter.addButtonBack();
-      filter.render().find('.filter--sort span').text(Lampa.Lang.translate('onli_lampac_balanser'));
+      filter.render().find('.filter--sort span').text(Lampa.Lang.translate('lampac_balanser'));
       scroll.body().addClass('torrent-list');
       files.appendFiles(scroll.render());
       files.appendHead(filter.render());
       scroll.minus(files.render().find('.explorer__files-head'));
-      scroll.body().append(Lampa.Template.get('onli_lampac_content_loading'));
+      scroll.body().append(Lampa.Template.get('lampac_content_loading'));
       Lampa.Controller.enable('content');
       this.loading(false);
       if (object.balanser) {
@@ -481,6 +529,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         balanser = object.balanser;
         filter_sources = [];
 
+        network.timeout(BALANCER_TIMEOUT);
         return network['native'](
           account(object.url.replace('rjson=', 'nojson=')),
           this.parse.bind(this),
@@ -551,14 +600,19 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       });
     };
     // ── balanser ──
+    // вызывается только при запуске видео
     this.updateBalanser = function (balanser_name) {
-      var last_select_balanser = Lampa.Storage.cache('onli_online_last_balanser', 3000, {});
+      var last_select_balanser = Lampa.Storage.cache('online_last_balanser', 3000, {});
+      if (last_select_balanser[object.movie.id] !== balanser_name) addHabit(balanser_name);
       last_select_balanser[object.movie.id] = balanser_name;
-      Lampa.Storage.set('onli_online_last_balanser', last_select_balanser);
+      Lampa.Storage.set('online_last_balanser', last_select_balanser);
     };
-    this.changeBalanser = function (balanser_name) {
-      this.updateBalanser(balanser_name);
-      Lampa.Storage.set('onli_online_balanser', balanser_name);
+    // смена в рамках этой карточки: в предпочтения не пишем, выбор переживает Activity.replace через object
+    this.changeBalanser = function (balanser_name, auto) {
+      if (auto) {
+        object.lampac_auto_select = balanser_name;
+        delete object.lampac_custom_select;
+      } else delete object.lampac_auto_select;
       var to = this.getChoice(balanser_name);
       var from = this.getChoice();
       if (from.voice_name) to.voice_name = from.voice_name;
@@ -595,49 +649,34 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       query.push('similar=' + (object.similar ? true : false));
       query.push(
         'rchtype=' +
-        ((window.onli_rch_nws && window.onli_rch_nws[hostkey]
-          ? window.onli_rch_nws[hostkey].type
-          : '') || '')
+        ((window.rch_nws && window.rch_nws[hostkey]
+          ? window.rch_nws[hostkey].type
+          : window.rch && window.rch[hostkey]
+            ? window.rch[hostkey].type
+            : '') || '')
       );
       if (Lampa.Storage.get('account_email', ''))
         query.push('cub_id=' + Lampa.Utils.hash(Lampa.Storage.get('account_email', '')));
       return url + (url.indexOf('?') >= 0 ? '&' : '?') + query.join('&');
     };
     // ── source & life events ──
-    this.getLastChoiceBalanser = function () {
-      var last_select_balanser = Lampa.Storage.cache('onli_online_last_balanser', 3000, {});
-      if (last_select_balanser[object.movie.id]) {
-        return last_select_balanser[object.movie.id];
-      } else {
-        return Lampa.Storage.get('onli_online_balanser', filter_sources.length ? filter_sources[0] : '');
-      }
-    };
     this.startSource = function (json) {
-      json = json.filter(function (j) {
-        return !isBlockedBalanser(balanserName(j));
-      });
-      json = ensureKinopub(json);
       return new Promise(function (resolve, reject) {
         json.forEach(function (j) {
           var name = balanserName(j);
           sources[name] = {
-            url: filmixUrl(j.url),
-            name: filmixName(j.name, j.url),
+            url: j.url,
+            name: j.name,
             show: typeof j.show == 'undefined' ? true : j.show
           };
         });
         filter_sources = Lampa.Arrays.getKeys(sources);
         if (filter_sources.length) {
-          var last_select_balanser = Lampa.Storage.cache('onli_online_last_balanser', 3000, {});
-          if (last_select_balanser[object.movie.id]) {
-            balanser = last_select_balanser[object.movie.id];
-          } else {
-            balanser = Lampa.Storage.get('onli_online_balanser', filter_sources[0]);
-          }
+          // lifeSource уже выбрал (auto_pick); без life — список полный, решаем сразу
+          balanser = auto_pick || autoPick({ head: true }, true);
           if (!sources[balanser]) balanser = filter_sources[0];
-          if (!sources[balanser].show && !object.onli_lampac_custom_select) balanser = filter_sources[0];
           source = sources[balanser].url;
-          Lampa.Storage.set('onli_active_balanser', balanser);
+          Lampa.Storage.set('active_balanser', balanser);
           resolve(json);
         } else {
           reject();
@@ -649,42 +688,29 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       return new Promise(function (resolve, reject) {
         var url = _this3.requestParams(Defined.localhost + 'lifeevents?memkey=' + (_this3.memkey || ''));
         var red = false;
-        var gou = function gou(json, any) {
-          if (json.accsdb) return reject(json);
-          var last_balanser = _this3.getLastChoiceBalanser();
-          if (!red) {
-            var _filter = json.online.filter(function (c) {
-              return any ? c.show : c.show && c.name.toLowerCase() == last_balanser;
-            });
-            if (_filter.length) {
-              red = true;
-              resolve(
-                json.online.filter(function (c) {
-                  return c.show;
-                })
-              );
-            } else if (any) {
-              reject();
-            }
-          }
+        var seen = 0;
+        // сервер держит lifeevents до 1.5с (long-poll), поэтому лимит по времени, а не по числу запросов
+        life_start = Date.now();
+        var life_expired = function life_expired() {
+          return Date.now() - life_start > 15000;
         };
         var fin = function fin(call) {
-          network.timeout(3000);
-          network.silent(
-            account(url),
+          var started = Date.now();
+          life_network.timeout(3000);
+          life_network.silent(
+            account(url + '&seen=' + seen),
             function (json) {
-              json.online = json.online.filter(function (j) {
-                return !isBlockedBalanser(balanserName(j));
-              });
-              json.online = ensureKinopub(json.online);
-              life_wait_times++;
+              if (json.accsdb) return reject(json);
+              life_pending = json.pending || null;
+              var news = json.online.length > seen;
+              seen = json.online.length;
               filter_sources = [];
               sources = {};
               json.online.forEach(function (j) {
                 var name = balanserName(j);
                 sources[name] = {
-                  url: filmixUrl(j.url),
-                  name: filmixName(j.name, j.url),
+                  url: j.url,
+                  name: j.name,
                   show: typeof j.show == 'undefined' ? true : j.show
                 };
               });
@@ -700,22 +726,36 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                   };
                 })
               );
-              filter.chosen('sort', [sources[balanser] ? sources[balanser].name : balanser]);
-              gou(json);
-              var lastb = _this3.getLastChoiceBalanser();
-              if (life_wait_times > 15 || json.ready) {
-                filter.render().find('.onli-lampac-balanser-loader').remove();
-                gou(json, true);
-              } else if (!red && sources[lastb] && sources[lastb].show) {
-                gou(json, true);
-                life_wait_timer = setTimeout(fin, 1000);
-              } else {
-                life_wait_timer = setTimeout(fin, 1000);
+              // до старта показываем, кого ждём, вместо undefined
+              var waiting = object.lampac_custom_select || object.lampac_auto_select || filmChoice();
+              if (waiting && absent(waiting)) waiting = null;
+              filter.chosen('sort', [
+                sources[balanser] ? sources[balanser].name : waiting ? waiting + ' …' : ''
+              ]);
+              var final = life_expired() || json.ready;
+              if (final) filter.render().find('.lampac-balanser-loader').remove();
+              if (!red) {
+                var pick = autoPick(json, final);
+                if (pick) {
+                  red = true;
+                  auto_pick = pick;
+                  resolve(
+                    json.online.filter(function (c) {
+                      return c.show;
+                    })
+                  );
+                } else if (final) {
+                  return reject();
+                }
+              }
+              if (!final) {
+                // сервер держит запрос (long-poll); если ответил сразу без новостей — не долбим его чаще раза в секунду.
+                // 500мс, а не меньше: WAF 10 rps на IP общий для lifeevents/externalids и для всех устройств за NAT
+                life_wait_timer = setTimeout(fin, news || Date.now() - started >= 1000 ? 500 : 1000);
               }
             },
             function () {
-              life_wait_times++;
-              if (life_wait_times > 15) {
+              if (life_expired()) {
                 reject();
               } else {
                 life_wait_timer = setTimeout(fin, 1000);
@@ -748,7 +788,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                 .render()
                 .find('.filter--sort')
                 .append(
-                  '<span class="onli-lampac-balanser-loader" style="width: 1.2em; height: 1.2em; margin-top: 0; background: url(./img/loader.svg) no-repeat 50% 50%; background-size: contain; margin-left: 0.5em"></span>'
+                  '<span class="lampac-balanser-loader" style="width: 1.2em; height: 1.2em; margin-top: 0; background: url(./img/loader.svg) no-repeat 50% 50%; background-size: contain; margin-left: 0.5em"></span>'
                 );
               _this4.lifeSource().then(_this4.startSource).then(resolve)['catch'](reject);
             } else {
@@ -789,6 +829,8 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     this.request = function (url) {
       number_of_requests++;
       if (number_of_requests < 10) {
+        // общий network: externalids/withsearch/субтитры ставят ему REQUEST_TIMEOUT (10с) — балансеру нужен свой
+        network.timeout(BALANCER_TIMEOUT);
         network['native'](account(url), this.parse.bind(this), this.doesNotAnswer.bind(this), false, {
           dataType: 'text',
           headers: addHeaders()
@@ -848,6 +890,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
           Lampa.Controller.toggle('content');
           network.clear();
         });
+        network.timeout(BALANCER_TIMEOUT);
         network['native'](
           account(file.url),
           function (json) {
@@ -915,6 +958,13 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     };
     this.display = function (videos) {
       var _this5 = this;
+      if (videos.length > 1 && videos.every(function (video) {
+        return video.season > 0 && video.episode > 0;
+      })) {
+        videos = videos.slice().sort(function (a, b) {
+          return a.season - b.season || a.episode - b.episode;
+        });
+      }
       this.draw(videos, {
         onEnter: function onEnter(item, html) {
           _this5.getFileUrl(
@@ -963,7 +1013,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                                   elem.mark();
                                 } else {
                                   cell.url = '';
-                                  Lampa.Noty.show(Lampa.Lang.translate('onli_lampac_nolink'));
+                                  Lampa.Noty.show(Lampa.Lang.translate('lampac_nolink'));
                                 }
                                 call();
                               },
@@ -996,9 +1046,9 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                   item.mark();
                   _this5.updateBalanser(balanser);
                 } else {
-                  Lampa.Noty.show(Lampa.Lang.translate('onli_lampac_nolink'));
+                  Lampa.Noty.show(Lampa.Lang.translate('lampac_nolink'));
                 }
-              } else Lampa.Noty.show(Lampa.Lang.translate('onli_lampac_nolink'));
+              } else Lampa.Noty.show(Lampa.Lang.translate('lampac_nolink'));
             },
             true
           );
@@ -1159,13 +1209,17 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         var year = (
           (elem.start_date || elem.year || object.movie.release_date || object.movie.first_air_date || '') + ''
         ).slice(0, 4);
-        if (year) info.push(year);
-        if (elem.details) info.push(elem.details);
+        if (year) info.push(escapeHtml(year));
+        if (elem.details) info.push(escapeHtml(elem.details));
         var name = elem.title || elem.text;
         elem.title = name;
         elem.time = elem.time || '';
         elem.info = info.join('<span class="online-prestige-split">●</span>');
-        var item = Lampa.Template.get('onli_lampac_prestige_folder', elem);
+        var item = Lampa.Template.get('lampac_prestige_folder', {
+          title: escapeHtml(name),
+          time: elem.time,
+          info: elem.info
+        });
         if (elem.img) {
           var image = $('<img style="height: 7em; width: 7em; border-radius: 0.3em;"/>');
           item.find('.online-prestige__folder').empty().append(image);
@@ -1203,7 +1257,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     };
     // ── choice & storage ──
     this.getChoice = function (for_balanser) {
-      var data = Lampa.Storage.cache('onli_online_choice_' + (for_balanser || balanser), 3000, {});
+      var data = Lampa.Storage.cache('online_choice_' + (for_balanser || balanser), 3000, {});
       var save = data[object.movie.id] || {};
       Lampa.Arrays.extend(save, {
         season: 0,
@@ -1216,10 +1270,9 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       return save;
     };
     this.saveChoice = function (choice, for_balanser) {
-      var data = Lampa.Storage.cache('onli_online_choice_' + (for_balanser || balanser), 3000, {});
+      var data = Lampa.Storage.cache('online_choice_' + (for_balanser || balanser), 3000, {});
       data[object.movie.id] = choice;
-      Lampa.Storage.set('onli_online_choice_' + (for_balanser || balanser), data);
-      this.updateBalanser(for_balanser || balanser);
+      Lampa.Storage.set('online_choice_' + (for_balanser || balanser), data);
     };
     this.replaceChoice = function (choice, for_balanser) {
       var to = this.getChoice(for_balanser);
@@ -1245,7 +1298,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       scroll.render().find('.empty').remove();
       scroll.clear();
       scroll.reset();
-      scroll.body().append(Lampa.Template.get('onli_lampac_content_loading'));
+      scroll.body().append(Lampa.Template.get('lampac_content_loading'));
     };
     /**
      * Загрузка
@@ -1349,11 +1402,11 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       var file_id = Lampa.Utils.hash(
         object.movie.number_of_seasons ? object.movie.original_name : object.movie.original_title
       );
-      var watched = Lampa.Storage.cache('onli_online_watched_last', 5000, {});
+      var watched = Lampa.Storage.cache('online_watched_last', 5000, {});
       if (set) {
         if (!watched[file_id]) watched[file_id] = {};
         Lampa.Arrays.extend(watched[file_id], set, true);
-        Lampa.Storage.set('onli_online_watched_last', watched);
+        Lampa.Storage.set('online_watched_last', watched);
         this.updateWatched();
       } else {
         return watched[file_id];
@@ -1369,9 +1422,9 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         if (watched.season) line.push(Lampa.Lang.translate('torrent_serial_season') + ' ' + watched.season);
         if (watched.episode) line.push(Lampa.Lang.translate('torrent_serial_episode') + ' ' + watched.episode);
         line.forEach(function (n) {
-          body.append('<span>' + n + '</span>');
+          body.append('<span>' + escapeHtml(n) + '</span>');
         });
-      } else body.append('<span>' + Lampa.Lang.translate('onli_lampac_no_watch_history') + '</span>');
+      } else body.append('<span>' + Lampa.Lang.translate('lampac_no_watch_history') + '</span>');
     };
     /**
      * Отрисовка файлов
@@ -1381,10 +1434,10 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       var params = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : {};
       if (!items.length) return this.empty();
       scroll.clear();
-      if (!object.balanser) scroll.append(Lampa.Template.get('onli_lampac_prestige_watched', {}));
+      if (!object.balanser) scroll.append(Lampa.Template.get('lampac_prestige_watched', {}));
       this.updateWatched();
       this.getEpisodes(items[0].season, function (episodes) {
-        var viewed = Lampa.Storage.cache('onli_online_view', 5000, []);
+        var viewed = Lampa.Storage.cache('online_view', 5000, []);
         var serial = object.movie.name ? true : false;
         var choice = _this8.getChoice();
         var fully = window.innerWidth > 480;
@@ -1441,32 +1494,37 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
             element.translate_voice = element.voice_name;
           }
           if (element.text && !episode) element.title = element.text;
-          element.timeline = Lampa.Timeline.view(hash_timeline);
+          element.timeline = Lampa.Timeline.view(hash_timeline, Lampa.Timeline.link ? Lampa.Timeline.link(object.movie, element.season, element.episode) : null);
           if (episode) {
             element.title = episode.name;
             if (element.info.length < 30 && episode.vote_average)
               info.push(
                 Lampa.Template.get(
-                  'onli_lampac_prestige_rate',
+                  'lampac_prestige_rate',
                   {
                     rate: parseFloat(episode.vote_average + '').toFixed(1)
                   },
                   true
                 )
               );
-            if (episode.air_date && fully) info.push(Lampa.Utils.parseTime(episode.air_date).full);
+            if (episode.air_date && fully) info.push(escapeHtml(Lampa.Utils.parseTime(episode.air_date).full));
           } else if (object.movie.release_date && fully) {
-            info.push(Lampa.Utils.parseTime(object.movie.release_date).full);
+            info.push(escapeHtml(Lampa.Utils.parseTime(object.movie.release_date).full));
           }
-          if (!serial && object.movie.tagline && element.info.length < 30) info.push(object.movie.tagline);
-          if (element.info) info.push(element.info);
+          if (!serial && object.movie.tagline && element.info.length < 30) info.push(escapeHtml(object.movie.tagline));
+          if (element.info) info.push(escapeHtml(element.info));
           if (info.length)
             element.info = info
               .map(function (i) {
                 return '<span>' + i + '</span>';
               })
               .join('<span class="online-prestige-split">●</span>');
-          var html = Lampa.Template.get('onli_lampac_prestige_full', element);
+          var html = Lampa.Template.get('lampac_prestige_full', {
+            title: escapeHtml(element.title),
+            time: element.time,
+            info: element.info,
+            quality: escapeHtml(element.quality)
+          });
           var loader = html.find('.online-prestige__loader');
           var image = html.find('.online-prestige__img');
           if (object.balanser) image.hide();
@@ -1510,10 +1568,10 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
               .append('<div class="online-prestige__viewed">' + Lampa.Template.get('icon_viewed', {}, true) + '</div>');
           }
           element.mark = function () {
-            viewed = Lampa.Storage.cache('onli_online_view', 5000, []);
+            viewed = Lampa.Storage.cache('online_view', 5000, []);
             if (viewed.indexOf(hash_behold) == -1) {
               viewed.push(hash_behold);
-              Lampa.Storage.set('onli_online_view', viewed);
+              Lampa.Storage.set('online_view', viewed);
               if (html.find('.online-prestige__viewed').length == 0) {
                 html
                   .find('.online-prestige__img')
@@ -1543,11 +1601,11 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
             });
           };
           element.unmark = function () {
-            viewed = Lampa.Storage.cache('onli_online_view', 5000, []);
+            viewed = Lampa.Storage.cache('online_view', 5000, []);
             if (viewed.indexOf(hash_behold) !== -1) {
               Lampa.Arrays.remove(viewed, hash_behold);
-              Lampa.Storage.set('onli_online_view', viewed);
-              Lampa.Storage.remove('onli_online_view', hash_behold);
+              Lampa.Storage.set('online_view', viewed);
+              Lampa.Storage.remove('online_view', hash_behold);
               html.find('.online-prestige__viewed').remove();
             }
           };
@@ -1594,19 +1652,19 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
             if (episode.vote_average)
               info.push(
                 Lampa.Template.get(
-                  'onli_lampac_prestige_rate',
+                  'lampac_prestige_rate',
                   {
                     rate: parseFloat(episode.vote_average + '').toFixed(1)
                   },
                   true
                 )
               );
-            if (episode.air_date) info.push(Lampa.Utils.parseTime(episode.air_date).full);
+            if (episode.air_date) info.push(escapeHtml(Lampa.Utils.parseTime(episode.air_date).full));
             var air = new Date((episode.air_date + '').replace(/-/g, '/'));
             var now = Date.now();
             var day = Math.round((air.getTime() - now) / (24 * 60 * 60 * 1000));
             var txt = Lampa.Lang.translate('full_episode_days_left') + ': ' + day;
-            var html = Lampa.Template.get('onli_lampac_prestige_full', {
+            var html = Lampa.Template.get('lampac_prestige_full', {
               time: Lampa.Utils.secondsToTime((episode ? episode.runtime : object.movie.runtime) * 60, true),
               info: info.length
                 ? info
@@ -1615,8 +1673,8 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                   })
                   .join('<span class="online-prestige-split">●</span>')
                 : '',
-              title: episode.name,
-              quality: day > 0 ? txt : ''
+              title: escapeHtml(episode.name),
+              quality: escapeHtml(day > 0 ? txt : '')
             });
             var loader = html.find('.online-prestige__loader');
             var image = html.find('.online-prestige__img');
@@ -1626,7 +1684,8 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
               .append(
                 Lampa.Timeline.render(
                   Lampa.Timeline.view(
-                    Lampa.Utils.hash([season, episode.episode_number, object.movie.original_title].join(''))
+                    Lampa.Utils.hash([season, episode.episode_number, object.movie.original_title].join('')),
+					Lampa.Timeline.link ? Lampa.Timeline.link(object.movie, season, episode.episode_number) : null
                   )
                 )
               );
@@ -1696,7 +1755,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
               player: 'lampa'
             });
             menu.push({
-              title: Lampa.Lang.translate('onli_lampac_video'),
+              title: Lampa.Lang.translate('lampac_video'),
               separator: true
             });
             menu.push({
@@ -1717,7 +1776,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                 copylink: true
               });
             }
-            if (window.onli_lampac_online_context_menu) window.onli_lampac_online_context_menu.push(menu, extra, params);
+            if (window.lampac_online_context_menu) window.lampac_online_context_menu.push(menu, extra, params);
             menu.push({
               title: Lampa.Lang.translate('more'),
               separator: true
@@ -1729,16 +1788,16 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
               params.element.translate_voice
             ) {
               menu.push({
-                title: Lampa.Lang.translate('onli_lampac_voice_subscribe'),
+                title: Lampa.Lang.translate('lampac_voice_subscribe'),
                 subscribe: true
               });
             }
             menu.push({
-              title: Lampa.Lang.translate('onli_lampac_clear_all_marks'),
+              title: Lampa.Lang.translate('lampac_clear_all_marks'),
               clearallmark: true
             });
             menu.push({
-              title: Lampa.Lang.translate('onli_lampac_clear_all_timecodes'),
+              title: Lampa.Lang.translate('lampac_clear_all_timecodes'),
               timeclearall: true
             });
             Lampa.Select.show({
@@ -1753,7 +1812,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                 if (a.timeclear) params.element.timeclear();
                 if (a.clearallmark) params.onClearAllMark();
                 if (a.timeclearall) params.onClearAllTime();
-                if (window.onli_lampac_online_context_menu) window.onli_lampac_online_context_menu.onSelect(a, params);
+                if (window.lampac_online_context_menu) window.lampac_online_context_menu.onSelect(a, params);
                 Lampa.Controller.toggle(enabled);
                 if (a.player) {
                   Lampa.Player.runas(a.player);
@@ -1807,10 +1866,10 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
                       voice: params.element.translate_voice
                     },
                     function () {
-                      Lampa.Noty.show(Lampa.Lang.translate('onli_lampac_voice_success'));
+                      Lampa.Noty.show(Lampa.Lang.translate('lampac_voice_success'));
                     },
                     function () {
-                      Lampa.Noty.show(Lampa.Lang.translate('onli_lampac_voice_error'));
+                      Lampa.Noty.show(Lampa.Lang.translate('lampac_voice_error'));
                     }
                   );
                 }
@@ -1820,14 +1879,14 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
           params.onFile(show);
         })
         .on('hover:focus', function () {
-          if (Lampa.Helper) Lampa.Helper.show('onli_online_file', Lampa.Lang.translate('onli_helper_online_file'), params.html);
+          if (Lampa.Helper) Lampa.Helper.show('online_file', Lampa.Lang.translate('helper_online_file'), params.html);
         });
     };
     /**
      * Показать пустой результат
      */
     this.empty = function () {
-      var html = Lampa.Template.get('onli_lampac_does_not_answer', {});
+      var html = Lampa.Template.get('lampac_does_not_answer', {});
       html.find('.online-empty__buttons').remove();
       html.find('.online-empty__title').text(Lampa.Lang.translate('empty_title_two'));
       html.find('.online-empty__time').text(Lampa.Lang.translate('empty_text'));
@@ -1836,7 +1895,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       this.loading(false);
     };
     this.noConnectToServer = function (er) {
-      var html = Lampa.Template.get('onli_lampac_does_not_answer', {});
+      var html = Lampa.Template.get('lampac_does_not_answer', {});
       html.find('.online-empty__buttons').remove();
       html.find('.online-empty__title').text(Lampa.Lang.translate('title_error'));
       html
@@ -1844,7 +1903,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         .text(
           er && er.accsdb
             ? er.msg
-            : Lampa.Lang.translate('onli_lampac_does_not_answer_text').replace(
+            : Lampa.Lang.translate('lampac_does_not_answer_text').replace(
                 '{balanser}',
                 sources[balanser] ? sources[balanser].name : balanser
               )
@@ -1856,7 +1915,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     this.doesNotAnswer = function (er) {
       var _this9 = this;
       this.reset();
-      var html = Lampa.Template.get('onli_lampac_does_not_answer', {
+      var html = Lampa.Template.get('lampac_does_not_answer', {
         balanser: balanser
       });
       if (er && er.accsdb) html.find('.online-empty__title').html(er.msg);
@@ -1877,12 +1936,16 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         html.find('.timeout').text(tic);
         if (tic == 0) {
           stopBalanserTimer();
-          var keys = Lampa.Arrays.getKeys(sources);
+          // следующий рабочий (нерабочие пропускаем); если рабочий только текущий — как раньше, по всем
+          var keys = Lampa.Arrays.getKeys(sources).filter(function (k) {
+            return sources[k].show || k == balanser;
+          });
+          if (keys.length < 2) keys = Lampa.Arrays.getKeys(sources);
           var indx = keys.indexOf(balanser);
           var next = keys[indx + 1];
           if (!next) next = keys[0];
           balanser = next;
-          if (Lampa.Activity.active().activity == _this9.activity) _this9.changeBalanser(balanser);
+          if (Lampa.Activity.active().activity == _this9.activity) _this9.changeBalanser(balanser, true);
         }
       };
       Lampa.Timer.add(1000, balanser_timer_tick);
@@ -1947,6 +2010,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       clearTimeout(life_wait_timer);
       clearTimeout(number_of_requests_timer);
       network.clear();
+      life_network.clear();
     }
 
     this.pause = function () {
@@ -2079,8 +2143,8 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
 
         Lampa.Activity.push({
           url: params.element.url,
-          title: 'Online (onli) - ' + params.element.title,
-          component: 'onli_lampac',
+          title: 'Lampac - ' + params.element.title,
+          component: 'lampac',
           movie: params.element,
           page: 1,
           search: params.element.title,
@@ -2097,18 +2161,17 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
   function startPlugin() {
     if (window.lampa_settings && window.lampa_settings.read_only) return;
 
-    window.onli_lampac_plugin = true;
-    Lampa.Component.add('onli_lampac', component);
+    window.lampac_plugin = true;
+    Lampa.Component.add('lampac', component);
     var manifest = {
       type: 'video',
       version: LAMPAC_VERSION,
-      name: 'Online (onli)',
+      name: 'Lampac',
       description: 'Плагин для просмотра онлайн сериалов и фильмов',
-      component: 'onli_lampac',
-      icon: ONL_ICON,
+      component: 'lampac',
       onContextMenu: function onContextMenu(object) {
         return {
-          name: Lampa.Lang.translate('onli_lampac_watch'),
+          name: Lampa.Lang.translate('lampac_watch'),
           description: ''
         };
       },
@@ -2116,12 +2179,12 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         resetTemplates();
 
         var id = Lampa.Utils.hash(object.number_of_seasons ? object.original_name : object.original_title);
-        var all = Lampa.Storage.get('onli_clarification_search', '{}');
+        var all = Lampa.Storage.get('clarification_search', '{}');
 
         Lampa.Activity.push({
           url: '',
-          title: Lampa.Lang.translate('onli_title_online'),
-          component: 'onli_lampac',
+          title: Lampa.Lang.translate('title_online'),
+          component: 'lampac',
           search: all[id] ? all[id] : object.title,
           search_one: object.title,
           search_two: object.original_title,
@@ -2131,124 +2194,114 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         });
       }
     };
-    addSourceSearch('Online (onli)', 'spider');
-    addSourceSearch('Online (onli) - Anime', 'spider/anime');
-    if (Array.isArray(Lampa.Manifest.plugins)) {
-      if (!Lampa.Manifest.plugins.some(function (entry) { return entry && entry.component === 'onli_lampac'; })) {
-        Lampa.Manifest.plugins.push(manifest);
-      }
-    } else if (Lampa.Manifest.plugins) {
-      if (Lampa.Manifest.plugins.component !== 'onli_lampac') {
-        Lampa.Manifest.plugins = [Lampa.Manifest.plugins, manifest];
-      }
-    } else {
-      Lampa.Manifest.plugins = manifest;
-    }
+    addSourceSearch('Spider', 'spider');
+    addSourceSearch('Anime', 'spider/anime');
+    Lampa.Manifest.plugins = manifest;
     Lampa.Lang.add({
-      onli_lampac_watch: {
+      lampac_watch: {
         //
         ru: 'Смотреть онлайн',
         en: 'Watch online',
         uk: 'Дивитися онлайн',
         zh: '在线观看'
       },
-      onli_lampac_video: {
+      lampac_video: {
         //
         ru: 'Видео',
         en: 'Video',
         uk: 'Відео',
         zh: '视频'
       },
-      onli_lampac_no_watch_history: {
+      lampac_no_watch_history: {
         ru: 'Нет истории просмотра',
         en: 'No browsing history',
         uk: 'Немає історії перегляду',
         zh: '没有浏览历史'
       },
-      onli_lampac_nolink: {
+      lampac_nolink: {
         ru: 'Не удалось извлечь ссылку',
         uk: 'Неможливо отримати посилання',
         en: 'Failed to fetch link',
         zh: '获取链接失败'
       },
-      onli_lampac_balanser: {
+      lampac_balanser: {
         //
         ru: 'Источник',
         uk: 'Джерело',
         en: 'Source',
         zh: '来源'
       },
-      onli_helper_online_file: {
+      helper_online_file: {
         //
         ru: 'Удерживайте клавишу "ОК" для вызова контекстного меню',
         uk: 'Утримуйте клавішу "ОК" для виклику контекстного меню',
         en: 'Hold the "OK" key to bring up the context menu',
         zh: '按住“确定”键调出上下文菜单'
       },
-      onli_title_online: {
+      title_online: {
         //
         ru: 'Онлайн',
         uk: 'Онлайн',
         en: 'Online',
         zh: '在线的'
       },
-      onli_lampac_voice_subscribe: {
+      lampac_voice_subscribe: {
         //
         ru: 'Подписаться на перевод',
         uk: 'Підписатися на переклад',
         en: 'Subscribe to translation',
         zh: '订阅翻译'
       },
-      onli_lampac_voice_success: {
+      lampac_voice_success: {
         //
         ru: 'Вы успешно подписались',
         uk: 'Ви успішно підписалися',
         en: 'You have successfully subscribed',
         zh: '您已成功订阅'
       },
-      onli_lampac_voice_error: {
+      lampac_voice_error: {
         //
         ru: 'Возникла ошибка',
         uk: 'Виникла помилка',
         en: 'An error has occurred',
         zh: '发生了错误'
       },
-      onli_lampac_clear_all_marks: {
+      lampac_clear_all_marks: {
         //
         ru: 'Очистить все метки',
         uk: 'Очистити всі мітки',
         en: 'Clear all labels',
         zh: '清除所有标签'
       },
-      onli_lampac_clear_all_timecodes: {
+      lampac_clear_all_timecodes: {
         //
         ru: 'Очистить все тайм-коды',
         uk: 'Очистити всі тайм-коди',
         en: 'Clear all timecodes',
         zh: '清除所有时间代码'
       },
-      onli_lampac_change_balanser: {
+      lampac_change_balanser: {
         //
         ru: 'Изменить балансер',
         uk: 'Змінити балансер',
         en: 'Change balancer',
         zh: '更改平衡器'
       },
-      onli_lampac_balanser_dont_work: {
+      lampac_balanser_dont_work: {
         //
         ru: 'Поиск на ({balanser}) не дал результатов',
         uk: 'Пошук на ({balanser}) не дав результатів',
         en: 'Search on ({balanser}) did not return any results',
         zh: '搜索 ({balanser}) 未返回任何结果'
       },
-      onli_lampac_balanser_timeout: {
+      lampac_balanser_timeout: {
         //
         ru: 'Источник будет переключен автоматически через <span class="timeout">10</span> секунд.',
         uk: 'Джерело буде автоматично переключено через <span class="timeout">10</span> секунд.',
         en: 'The source will be switched automatically after <span class="timeout">10</span> seconds.',
         zh: '平衡器将在<span class="timeout">10</span>秒内自动切换。'
       },
-      onli_lampac_does_not_answer_text: {
+      lampac_does_not_answer_text: {
         ru: 'Поиск на ({balanser}) не дал результатов',
         uk: 'Пошук на ({balanser}) не дав результатів',
         en: 'Search on ({balanser}) did not return any results',
@@ -2651,14 +2704,14 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
     var LAMPAC_TEMPLATE_DOES_NOT_ANSWER = [
       '<div class="online-empty">',
       '  <div class="online-empty__title">',
-      '    #{onli_lampac_balanser_dont_work}',
+      '    #{lampac_balanser_dont_work}',
       '  </div>',
       '  <div class="online-empty__time">',
-      '    #{onli_lampac_balanser_timeout}',
+      '    #{lampac_balanser_timeout}',
       '  </div>',
       '  <div class="online-empty__buttons">',
       '    <div class="online-empty__button selector cancel">#{cancel}</div>',
-      '    <div class="online-empty__button selector change">#{onli_lampac_change_balanser}</div>',
+      '    <div class="online-empty__button selector change">#{lampac_change_balanser}</div>',
       '  </div>',
       '  <div class="online-empty__templates">',
       '    <div class="online-empty-template">',
@@ -2719,45 +2772,50 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
       '</div>'
     ].join('\n');
 
-    Lampa.Template.add('onli_lampac_css', lampacCssHtml());
-    $('body').append(Lampa.Template.get('onli_lampac_css', {}, true));
+    Lampa.Template.add('lampac_css', lampacCssHtml());
+    $('body').append(Lampa.Template.get('lampac_css', {}, true));
 
     function resetTemplates() {
-      Lampa.Template.add('onli_lampac_prestige_full', LAMPAC_TEMPLATE_PRESTIGE_FULL);
-      Lampa.Template.add('onli_lampac_content_loading', LAMPAC_TEMPLATE_CONTENT_LOADING);
-      Lampa.Template.add('onli_lampac_does_not_answer', LAMPAC_TEMPLATE_DOES_NOT_ANSWER);
-      Lampa.Template.add('onli_lampac_prestige_rate', LAMPAC_TEMPLATE_PRESTIGE_RATE);
-      Lampa.Template.add('onli_lampac_prestige_folder', LAMPAC_TEMPLATE_PRESTIGE_FOLDER);
-      Lampa.Template.add('onli_lampac_prestige_watched', LAMPAC_TEMPLATE_PRESTIGE_WATCHED);
+      Lampa.Template.add('lampac_prestige_full', LAMPAC_TEMPLATE_PRESTIGE_FULL);
+      Lampa.Template.add('lampac_content_loading', LAMPAC_TEMPLATE_CONTENT_LOADING);
+      Lampa.Template.add('lampac_does_not_answer', LAMPAC_TEMPLATE_DOES_NOT_ANSWER);
+      Lampa.Template.add('lampac_prestige_rate', LAMPAC_TEMPLATE_PRESTIGE_RATE);
+      Lampa.Template.add('lampac_prestige_folder', LAMPAC_TEMPLATE_PRESTIGE_FOLDER);
+      Lampa.Template.add('lampac_prestige_watched', LAMPAC_TEMPLATE_PRESTIGE_WATCHED);
     }
 
     var LAMPAC_FULL_CARD_BUTTON = [
-      '<div class="full-start__button selector view--online onli-lampac--button" data-subtitle="' +
+      '<div class="full-start__button selector view--online lampac--button" data-subtitle="' +
         manifest.name +
         ' v' +
         manifest.version +
         '">',
-      '  ' + ONL_ICON,
-      '  <span>#{onli_title_online}</span>',
+      '  <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 392.697 392.697" xml:space="preserve">',
+      '    <path d="M21.837,83.419l36.496,16.678L227.72,19.886c1.229-0.592,2.002-1.846,1.98-3.209c-0.021-1.365-0.834-2.592-2.082-3.145 L197.766,0.3c-0.903-0.4-1.933-0.4-2.837,0L21.873,77.036c-1.259,0.559-2.073,1.803-2.081,3.18 C19.784,81.593,20.584,82.847,21.837,83.419z" fill="currentColor"></path>',
+      '    <path d="M185.689,177.261l-64.988-30.01v91.617c0,0.856-0.44,1.655-1.167,2.114c-0.406,0.257-0.869,0.386-1.333,0.386 c-0.368,0-0.736-0.082-1.079-0.244l-68.874-32.625c-0.869-0.416-1.421-1.293-1.421-2.256v-92.229L6.804,95.5 c-1.083-0.496-2.344-0.406-3.347,0.238c-1.002,0.645-1.608,1.754-1.608,2.944v208.744c0,1.371,0.799,2.615,2.045,3.185 l178.886,81.768c0.464,0.211,0.96,0.315,1.455,0.315c0.661,0,1.318-0.188,1.892-0.555c1.002-0.645,1.608-1.754,1.608-2.945 V180.445C187.735,179.076,186.936,177.831,185.689,177.261z" fill="currentColor"></path>',
+      '    <path d="M389.24,95.74c-1.002-0.644-2.264-0.732-3.347-0.238l-178.876,81.76c-1.246,0.57-2.045,1.814-2.045,3.185v208.751 c0,1.191,0.606,2.302,1.608,2.945c0.572,0.367,1.23,0.555,1.892,0.555c0.495,0,0.991-0.104,1.455-0.315l178.876-81.768 c1.246-0.568,2.045-1.813,2.045-3.185V98.685C390.849,97.494,390.242,96.384,389.24,95.74z" fill="currentColor"></path>',
+      '    <path d="M372.915,80.216c-0.009-1.377-0.823-2.621-2.082-3.18l-60.182-26.681c-0.938-0.418-2.013-0.399-2.938,0.045 l-173.755,82.992l60.933,29.117c0.462,0.211,0.958,0.316,1.455,0.316s0.993-0.105,1.455-0.316l173.066-79.092 C372.122,82.847,372.923,81.593,372.915,80.216z" fill="currentColor"></path>',
+      '  </svg>',
+      '  <span>#{title_online}</span>',
       '</div>'
     ].join('\n');
     var button = LAMPAC_FULL_CARD_BUTTON; // нужна заглушка, а то при страте лампы говорит пусто
     resetTemplates();
 
     function addButton(e) {
-      if (e.render.find('.onli-lampac--button').length) return;
+      if (e.render.find('.lampac--button').length) return;
       var btn = $(Lampa.Lang.translate(button));
       // //console.log(btn.clone().removeClass('focus').prop('outerHTML'))
       btn.on('hover:enter', function () {
         resetTemplates();
 
         var id = Lampa.Utils.hash(e.movie.number_of_seasons ? e.movie.original_name : e.movie.original_title);
-        var all = Lampa.Storage.get('onli_clarification_search', '{}');
+        var all = Lampa.Storage.get('clarification_search', '{}');
 
         Lampa.Activity.push({
           url: '',
-          title: Lampa.Lang.translate('onli_title_online'),
-          component: 'onli_lampac',
+          title: Lampa.Lang.translate('title_online'),
+          component: 'lampac',
           search: all[id] ? all[id] : e.movie.title,
           search_one: e.movie.title,
           search_two: e.movie.original_title,
@@ -2790,9 +2848,11 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         'filmixtv',
         'fxapi',
         'rezka',
+        'pizdatoehd',
         'getstv',
         'kinopub',
         'zetflixdb',
+        'collaps',
         'hdvb',
         'kodik',
         'bamboo',
@@ -2808,13 +2868,14 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         'animevost',
         'animebesst',
         'alloha',
-        'showyeng',
+        'aladin',
+        'mirage',
+        'phantom',
         'animelib',
         'moonanime',
         'vibix',
         'fancdn',
         'cdnvideohub',
-        'rutubemovie',
         'vokino',
         'hydraflix',
         'videasy',
@@ -2823,6 +2884,7 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         'vidlink',
         'smashystream',
         'autoembed',
+        'pidtor',
         'videoseed',
         'iptvonline',
         'veoveo',
@@ -2837,10 +2899,10 @@ window.onli_rch_nws[hostkey].Registry = function RchRegistry(client, startConnec
         'dreamerscast'
       ];
       balansers_sync.forEach(function (name) {
-        Lampa.Storage.sync('onli_online_choice_' + name, 'object_object');
+        Lampa.Storage.sync('online_choice_' + name, 'object_object');
       });
-      Lampa.Storage.sync('onli_online_watched_last', 'object_object');
+      Lampa.Storage.sync('online_watched_last', 'object_object');
     }
   }
-  if (!window.onli_lampac_plugin) startPlugin();
+  if (!window.lampac_plugin) startPlugin();
 })();
